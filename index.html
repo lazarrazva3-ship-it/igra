@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Crystal Merge Lab</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #12121a);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #1e1e2e);
+      --text-color: var(--tg-theme-text-color, #ffffff);
+      --gold: #ffd700;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color); color: var(--text-color);
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .header {
+      width: 100%; max-width: 360px; background: var(--sec-bg);
+      padding: 14px 18px; border-radius: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .stat-box { display: flex; flex-direction: column; }
+    .stat-label { font-size: 12px; opacity: 0.7; }
+    .stat-value { font-size: 20px; font-weight: 700; color: var(--gold); }
+    .income-value { font-size: 16px; font-weight: 600; color: #00e676; }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      width: 100%; max-width: 360px; aspect-ratio: 1 / 1;
+      background: var(--sec-bg); padding: 12px; border-radius: 20px; margin-bottom: 24px;
+    }
+    .cell {
+      background: rgba(255, 255, 255, 0.05); border-radius: 14px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; position: relative; transition: transform 0.15s ease, border 0.2s;
+      border: 2px solid transparent;
+    }
+    .cell.selected { border-color: var(--gold); background: rgba(255, 215, 0, 0.12); transform: scale(1.05); }
+    .cell-icon { font-size: 32px; line-height: 1; animation: popIn 0.25s ease; }
+    .cell-lvl {
+      position: absolute; bottom: 4px; right: 6px; font-size: 10px; font-weight: bold;
+      background: rgba(0, 0, 0, 0.5); padding: 1px 5px; border-radius: 6px; color: #fff;
+    }
+    @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .packs-container { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pack-btn {
+      background: linear-gradient(135deg, #2a2a40, #1f1f30);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+      padding: 14px 10px; color: white; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+    }
+    .pack-btn:active { transform: scale(0.96); }
+    .pack-btn.rare { background: linear-gradient(135deg, #4a148c, #311b92); border-color: #b388ff; }
+    .pack-title { font-weight: 700; font-size: 14px; margin-top: 6px; }
+    .pack-desc { font-size: 11px; opacity: 0.75; margin: 2px 0 8px; }
+    .pack-price { background: rgba(0,0,0,0.35); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--gold); }
+    .hint { margin-top: 16px; font-size: 12px; opacity: 0.6; text-align: center; max-width: 320px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="stat-box">
+      <span class="stat-label">Баланс</span>
+      <span class="stat-value" id="balance">100 🪙</span>
+    </div>
+    <div class="stat-box" style="text-align: right;">
+      <span class="stat-label">Доход в сек</span>
+      <span class="income-value" id="income">+0 🪙/с</span>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="packs-container">
+    <button class="pack-btn" onclick="buyPack('common')">
+      <span style="font-size: 28px;">📦</span>
+      <span class="pack-title">Обычный пак</span>
+      <span class="pack-desc">Кристалл 1–2 ур.</span>
+      <span class="pack-price" id="common-price">50 🪙</span>
+    </button>
+    <button class="pack-btn rare" onclick="buyPack('rare')">
+      <span style="font-size: 28px;">🎁</span>
+      <span class="pack-title">Редкий пак</span>
+      <span class="pack-desc">Кристалл 2–4 ур.</span>
+      <span class="pack-price" id="rare-price">250 🪙</span>
+    </button>
+  </div>
+  <div class="hint">Нажмите на два одинаковых кристалла, чтобы объединить их!</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const ITEMS = [
+      null,
+      { icon: '🪨', income: 1 },
+      { icon: '🔹', income: 3 },
+      { icon: '💎', income: 8 },
+      { icon: '🔮', income: 20 },
+      { icon: '👑', income: 55 },
+      { icon: '⚡', income: 140 },
+      { icon: '🌟', income: 350 }
+    ];
+
+    let state = { balance: 100, board: Array(16).fill(0), commonCost: 50, rareCost: 250 };
+    let selectedIndex = null;
+
+    function haptic(type = 'light') {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
+    }
+
+    function render() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      let totalIncome = 0;
+
+      state.board.forEach((lvl, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (selectedIndex === idx ? ' selected' : '');
+        cell.onclick = () => onCellClick(idx);
+        if (lvl > 0 && ITEMS[lvl]) {
+          totalIncome += ITEMS[lvl].income;
+          cell.innerHTML = `<div class="cell-icon">${ITEMS[lvl].icon}</div><div class="cell-lvl">Ур.${lvl}</div>`;
+        }
+        grid.appendChild(cell);
+      });
+
+      document.getElementById('balance').innerText = `${Math.floor(state.balance)} 🪙`;
+      document.getElementById('income').innerText = `+${totalIncome} 🪙/с`;
+      document.getElementById('common-price').innerText = `${state.commonCost} 🪙`;
+      document.getElementById('rare-price').innerText = `${state.rareCost} 🪙`;
+    }
+
+    function onCellClick(idx) {
+      const clickedLvl = state.board[idx];
+      if (selectedIndex === null) {
+        if (clickedLvl > 0) { selectedIndex = idx; haptic('light'); render(); }
+        return;
+      }
+      if (selectedIndex === idx) { selectedIndex = null; render(); return; }
+      const selectedLvl = state.board[selectedIndex];
+
+      if (clickedLvl === selectedLvl && clickedLvl < ITEMS.length - 1) {
+        state.board[idx] = clickedLvl + 1;
+        state.board[selectedIndex] = 0;
+        selectedIndex = null;
+        haptic('medium');
+        saveGame(); render();
+      } else if (clickedLvl === 0) {
+        state.board[idx] = selectedLvl;
+        state.board[selectedIndex] = 0;
+        selectedIndex = null;
+        haptic('light'); render();
+      } else {
+        selectedIndex = idx;
+        haptic('light'); render();
+      }
+    }
+
+    function buyPack(type) {
+      const emptyCells = state.board.map((lvl, idx) => (lvl === 0 ? idx : null)).filter(idx => idx !== null);
+      if (emptyCells.length === 0) {
+        tg ? tg.showAlert('Поле заполнено! Объедините одинаковые кристаллы.') : alert('Поле заполнено!');
+        return;
+      }
+      const cost = type === 'common' ? state.commonCost : state.rareCost;
+      if (state.balance < cost) { haptic('heavy'); return; }
+      state.balance -= cost;
+
+      let dropLvl = 1;
+      const rand = Math.random();
+      if (type === 'common') {
+        dropLvl = rand < 0.8 ? 1 : 2;
+        state.commonCost = Math.floor(state.commonCost * 1.15);
+      } else {
+        if (rand < 0.5) dropLvl = 2;
+        else if (rand < 0.85) dropLvl = 3;
+        else dropLvl = 4;
+        state.rareCost = Math.floor(state.rareCost * 1.25);
+      }
+
+      const targetIdx = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      state.board[targetIdx] = dropLvl;
+      haptic('medium');
+      saveGame(); render();
+    }
+
+    setInterval(() => {
+      let income = 0;
+      state.board.forEach(lvl => { if (lvl > 0 && ITEMS[lvl]) income += ITEMS[lvl].income; });
+      if (income > 0) {
+        state.balance += income;
+        document.getElementById('balance').innerText = `${Math.floor(state.balance)} 🪙`;
+      }
+    }, 1000);
+
+    function saveGame() { localStorage.setItem('crystal_merge_save', JSON.stringify(state)); }
+    function loadGame() {
+      const saved = localStorage.getItem('crystal_merge_save');
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    }
+
+    loadGame();
+    render();
+  </script>
+</body>
+</html>
+
