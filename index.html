@@ -106,6 +106,7 @@
     const channels = (params.get('chs') || '').split(',').filter(Boolean);
     const winners = (params.get('win') || '').split(',').filter(Boolean);
     const useCaptcha = params.get('cap') === '1';
+    const myTicket = params.get('ticket') || '';
 
     let tg = null;
     let captchaSolved = !useCaptcha;
@@ -126,13 +127,23 @@
         </div>
       `;
 
+      if (myTicket) {
+        html += `
+          <div class="card" style="text-align:center; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08);">
+            <div style="font-size:12px; color:#6ee7b7; font-weight:600; text-transform:uppercase;">Вы участвуете!</div>
+            <div style="font-size:24px; font-weight:800; color:#ffffff; margin:4px 0;">🎟 Билет №${myTicket}</div>
+            <div style="font-size:12px; color:var(--muted);">Сохраните номер вашего билета до подведения итогов</div>
+          </div>
+        `;
+      }
+
       if (isEnd) {
-        html += `<div class="card"><div class="section-lbl">🏆 Победители</div>`;
+        html += `<div class="card"><div class="section-lbl">🏆 Выигрышные билеты</div>`;
         if (!winners.length) {
           html += `<div style="color:var(--muted); font-size:13px;">Список победителей формируется...</div>`;
         } else {
           winners.forEach((w, i) => {
-            html += `<div class="winner-row"><span>#${i + 1}</span><span>${w}</span></div>`;
+            html += `<div class="winner-row"><span>${i + 1}.</span><span>${w}</span></div>`;
           });
         }
         html += `</div>`;
@@ -154,25 +165,27 @@
         html += `</div>`;
       }
 
-      if (!captchaSolved) {
-        html += `
-          <div class="card">
-            <div class="section-lbl">🎮 Проверка на бота</div>
-            <div style="font-size:13px; color:#cbd5e1;">Нажмите на <b>кристалл 💎</b> среди камней, чтобы открыть кнопку участия:</div>
-            <div class="captcha-grid">
-        `;
-        for (let i = 0; i < 6; i++) {
-          const ico = i === targetIdx ? '💎' : '🪨';
-          html += `<div class="cap-cell" onclick="checkCap(${i})">${ico}</div>`;
+      if (!myTicket) {
+        if (!captchaSolved) {
+          html += `
+            <div class="card">
+              <div class="section-lbl">🎮 Проверка на бота</div>
+              <div style="font-size:13px; color:#cbd5e1;">Нажмите на <b>кристалл 💎</b> среди камней, чтобы получить билет:</div>
+              <div class="captcha-grid">
+          `;
+          for (let i = 0; i < 6; i++) {
+            const ico = i === targetIdx ? '💎' : '🪨';
+            html += `<div class="cap-cell" onclick="checkCap(${i})">${ico}</div>`;
+          }
+          html += `</div></div>`;
+        } else {
+          html += `
+            <div class="card">
+              ${useCaptcha ? '<div style="color:#34d399; font-size:13px; font-weight:600; margin-bottom:10px; text-align:center;">✓ Проверка пройдена</div>' : ''}
+              <button class="btn btn-green" onclick="joinLot()">🎟 Получить билет и участвовать</button>
+            </div>
+          `;
         }
-        html += `</div></div>`;
-      } else {
-        html += `
-          <div class="card">
-            ${useCaptcha ? '<div style="color:#34d399; font-size:13px; font-weight:600; margin-bottom:10px; text-align:center;">✓ Проверка пройдена</div>' : ''}
-            <button class="btn btn-green" onclick="joinLot()">Участвовать в конкурсе</button>
-          </div>
-        `;
       }
 
       app.innerHTML = html;
