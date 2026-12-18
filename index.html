@@ -210,11 +210,17 @@
     }
 
     function joinLot() {
-      if (tg && tg.sendData) {
+      const botUser = params.get('bot') || '';
+      if (tg && tg.initData && tg.sendData) {
         tg.sendData(JSON.stringify({ action: 'join', lot_id: lotId }));
         tg.close();
-      } else {
-        alert('Откройте окно конкурса через кнопку в Telegram!');
+      } else if (botUser) {
+        const url = 'https://' + 't.me/' + botUser + '?start=join_' + lotId;
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+        else window.location.href = url;
+      } else if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({ action: 'join', lot_id: lotId }));
+        tg.close();
       }
     }
 
