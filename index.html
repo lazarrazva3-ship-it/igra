@@ -3,272 +3,421 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Crystal Merge Empire</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Craft Merge Empire</title>
+  <script id="tg-sdk"></script>
+  <script>document.getElementById('tg-sdk').src = 'https://' + 'telegram.org/js/telegram-web-app.js';</script>
   <style>
     :root { --bg: #0f0f17; --card: #1a1a28; --card2: #242438; --text: #fff; --gold: #ffd700; --ore: #4fc3f7; --green: #00e676; }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 12px 12px 76px; font-family: sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; }
-    .top-bar { width: 100%; max-width: 400px; background: var(--card); padding: 10px 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    body { margin: 0; padding: 10px 10px 76px; font-family: sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; }
+    .top-bar { width: 100%; max-width: 400px; background: var(--card); padding: 10px 12px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .res { display: flex; flex-direction: column; }
-    .res-lbl { font-size: 11px; opacity: 0.65; }
-    .res-val { font-size: 16px; font-weight: 700; }
+    .res-lbl { font-size: 10px; opacity: 0.65; }
+    .res-val { font-size: 15px; font-weight: 700; }
     .gold { color: var(--gold); } .ore { color: var(--ore); }
-    .music-btn { background: var(--card2); border: none; color: #fff; padding: 8px 10px; border-radius: 12px; font-size: 16px; }
-    .section { width: 100%; max-width: 400px; display: none; flex-direction: column; gap: 12px; }
-    .section.active { display: flex; }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--card); padding: 10px; border-radius: 18px; aspect-ratio: 1/1; }
-    .cell { background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; border: 2px solid transparent; }
-    .cell.selected { border-color: var(--gold); background: rgba(255,215,0,0.12); transform: scale(1.04); }
-    .cell-icon { font-size: 28px; }
-    .cell-lvl { position: absolute; bottom: 3px; right: 5px; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.65); padding: 1px 5px; border-radius: 6px; }
-    .btn { background: linear-gradient(135deg, #651fff, #7c4dff); border: none; color: #fff; padding: 12px; border-radius: 14px; font-weight: 700; font-size: 14px; width: 100%; }
+    .music-btn { background: var(--card2); border: none; color: #fff; padding: 8px; border-radius: 10px; font-size: 15px; }
+    .sec { width: 100%; max-width: 400px; display: none; flex-direction: column; gap: 10px; }
+    .sec.active { display: flex; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); padding: 8px; border-radius: 16px; }
+    .cell { background: rgba(255,255,255,0.05); border-radius: 10px; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; border: 2px solid transparent; }
+    .cell.selected { border-color: var(--gold); background: rgba(255,215,0,0.15); transform: scale(1.03); }
+    .cell-icon { font-size: 24px; }
+    .cell-name { font-size: 9px; opacity: 0.8; margin-top: 1px; }
+    .cell-lvl { position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 700; background: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 5px; }
+    .btn { background: linear-gradient(135deg, #651fff, #7c4dff); border: none; color: #fff; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; width: 100%; }
     .btn-gold { background: linear-gradient(135deg, #ff8f00, #ffb300); color: #111; }
     .btn-red { background: linear-gradient(135deg, #d50000, #ff1744); }
     .btn-sec { background: var(--card2); border: 1px solid rgba(255,255,255,0.1); }
-    .card { background: var(--card); padding: 14px; border-radius: 16px; }
-    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
-    .card-sub { font-size: 12px; opacity: 0.75; margin-bottom: 10px; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141420; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50; }
-    .nav-item { background: none; border: none; color: rgba(255,255,255,0.55); display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 2px; padding: 4px 6px; }
+    .card { background: var(--card); padding: 12px; border-radius: 16px; }
+    .lab-machine { background: radial-gradient(circle, #2a1b4d 0%, #161624 100%); border: 2px solid #7c4dff; border-radius: 18px; padding: 16px; text-align: center; }
+    .lab-slot { width: 84px; height: 84px; margin: 10px auto; border-radius: 16px; border: 2px dashed #b388ff; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.3); }
+    .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .inv-item { background: var(--card2); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.08); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141420; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; padding: 5px 2px; z-index: 50; }
+    .nav-item { background: none; border: none; color: rgba(255,255,255,0.55); display: flex; flex-direction: column; align-items: center; font-size: 9px; gap: 2px; padding: 4px; }
     .nav-item.active { color: var(--gold); font-weight: 700; }
-    .nav-ico { font-size: 18px; }
-    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #333; background: #0f0f17; color: #fff; margin-bottom: 8px; font-size: 14px; }
+    .nav-ico { font-size: 17px; }
+    input { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #333; background: #0f0f17; color: #fff; margin-bottom: 6px; font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="top-bar">
-    <div class="res"><span class="res-lbl">Монеты <span id="mult-coin"></span></span><span class="res-val gold" id="ui-coins">150 🪙</span></div>
-    <div class="res"><span class="res-lbl">Руда <span id="mult-ore"></span></span><span class="res-val ore" id="ui-ore">50 🪨</span></div>
-    <div class="res"><span class="res-lbl">Кирка</span><span class="res-val" id="ui-pick">Ур.1 ⛏️</span></div>
-    <button class="music-btn" id="music-toggle" onclick="toggleMusic()">🔇</button>
+    <div class="res"><span class="res-lbl">Монеты <span id="m-coin"></span></span><span class="res-val gold" id="ui-coins">150 🪙</span></div>
+    <div class="res"><span class="res-lbl">Руда <span id="m-ore"></span></span><span class="res-val ore" id="ui-ore">50 🪨</span></div>
+    <div class="res"><span class="res-lbl">Доход/с</span><span class="res-val" style="color:var(--green);" id="ui-inc">+0</span></div>
+    <button class="music-btn" id="music-btn" onclick="toggleMusic()">🔇</button>
   </div>
-  <div class="section active" id="sec-field">
+
+  <!-- 1. ПОЛЕ -->
+  <div class="sec active" id="sec-field">
     <div class="grid" id="grid"></div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-gold" onclick="buyCrystal()">➕ Кристалл (<span id="buy-cost">50</span> 🪙)</button>
-      <button class="btn btn-sec" onclick="sendSelectedToLab()">🧪 В лабу</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-gold" onclick="buyBlock()">➕ Создать (<span id="buy-cost">50</span> 🪙)</button>
+      <button class="btn btn-sec" onclick="takeToInv()">🎒 В инвентарь</button>
     </div>
-    <div style="font-size:11px; opacity:0.65; text-align:center;">Доход: <b id="ui-income">+0</b> 🪙/с | Выберите кристалл 10+ ур. и жмите «В лабу»</div>
+    <button class="btn btn-sec" id="expand-btn" onclick="expandRow()">📐 Расширить поле (+1 ряд) — <span id="expand-cost">1000</span> 🪙</button>
   </div>
-  <div class="section" id="sec-lab">
-    <div class="card"><div class="card-title">🧪 Лаборатория паков</div>
-      <div class="card-sub">• 10–19 ур. → Обычный (30м, 20🪨)<br>• 20–49 ур. → Редкий (3ч, 80🪨)<br>• 50–99 ур. → Эпик (8ч, 250🪨)<br>• 100+ ур. → Мифик (16ч, 700🪨)</div>
-      <div id="lab-status"></div>
+
+  <!-- 2. ЛАБОРАТОРИЯ -->
+  <div class="sec" id="sec-lab">
+    <div class="lab-machine">
+      <div style="font-weight:700; font-size:16px;">🧪 Алхимическая Лаборатория</div>
+      <div style="font-size:11px; opacity:0.75;">Поместите предмет 10+ ур. из инвентаря для создания пака</div>
+      <div class="lab-slot" id="lab-slot" onclick="pickItemForLab()">➕<br><span style="font-size:10px;">Выбрать</span></div>
+      <div id="lab-controls"></div>
     </div>
-  </div>
-  <div class="section" id="sec-mine">
-    <div class="card" style="text-align:center;"><div style="font-size:48px;">⛏️</div><div class="card-title">Шахта</div>
-      <div class="card-sub" id="mine-pick-info"></div><button class="btn" onclick="mineOre()">💥 Добыть руду</button>
-    </div>
-  </div>
-  <div class="section" id="sec-boss"><div class="card"><div class="card-title">👹 Рейд-Боссы</div><div id="boss-list" style="display:flex; flex-direction:column; gap:8px;"></div></div></div>
-  <div class="section" id="sec-shop"><div class="card"><div class="card-title">⭐ Акции за Stars</div><div id="shop-list" style="display:flex; flex-direction:column; gap:8px;"></div></div></div>
-  <div class="section" id="sec-admin">
-    <div class="card"><div class="card-title">👑 Админ-панель</div>
-      <input type="number" id="adm-coins" placeholder="Сколько монет выдать?"><button class="btn btn-gold" onclick="adminGiveCoins()" style="margin-bottom:8px;">Выдать монеты</button>
-      <input type="number" id="adm-lvl" placeholder="Уровень кристалла (1-500)"><button class="btn" onclick="adminGiveCrystal()" style="margin-bottom:12px;">Выдать кристалл</button>
-      <input type="number" id="p-x2coin" placeholder="Цена x2 Монеты"><input type="number" id="p-x2ore" placeholder="Цена x2 Руда">
-      <input type="number" id="p-x2time" placeholder="Цена x2 Время лабы"><input type="number" id="p-skip" placeholder="Цена Скип таймера">
-      <button class="btn btn-red" onclick="adminSavePrices()">Сохранить цены в бота</button>
+    <div class="card" id="lab-picker" style="display:none;">
+      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Выберите предмет 10+ ур. из инвентаря:</div>
+      <div class="inv-grid" id="lab-picker-list"></div>
     </div>
   </div>
-  <div class="nav" id="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('field', this)"><span class="nav-ico">💎</span>Поле</button>
-    <button class="nav-item" onclick="switchTab('lab', this)"><span class="nav-ico">🧪</span>Лаба</button>
-    <button class="nav-item" onclick="switchTab('mine', this)"><span class="nav-ico">⛏️</span>Шахта</button>
-    <button class="nav-item" onclick="switchTab('boss', this)"><span class="nav-ico">👹</span>Боссы</button>
-    <button class="nav-item" onclick="switchTab('shop', this)"><span class="nav-ico">⭐</span>Акции</button>
+
+  <!-- 3. ИНВЕНТАРЬ -->
+  <div class="sec" id="sec-inv">
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">🎒 Инвентарь (Паки, Кирки, Мечи, Блоки)</div>
+      <div class="inv-grid" id="inv-list"></div>
+    </div>
+  </div>
+
+  <!-- 4. ШАХТА И БОССЫ -->
+  <div class="sec" id="sec-mine">
+    <div class="card" style="text-align:center;">
+      <div style="font-weight:700; font-size:15px;">⛏️ Шахта руды</div>
+      <div id="active-pick-ui" style="font-size:12px; margin:8px 0; opacity:0.85;"></div>
+      <button class="btn" onclick="mineOre()">💥 Ударить киркой</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; font-size:15px; margin-bottom:6px;">👹 Боссы (Бейте мечами из инвентаря!)</div>
+      <div id="active-sword-ui" style="font-size:12px; color:var(--gold); margin-bottom:8px;"></div>
+      <div id="boss-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 5. АКЦИИ -->
+  <div class="sec" id="sec-shop">
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">⭐ Акции за Telegram Stars</div>
+      <div id="shop-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 6. АДМИНКА -->
+  <div class="sec" id="sec-admin">
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">👑 Админ-панель</div>
+      <input type="number" id="adm-coins" placeholder="Сколько монет выдать?">
+      <button class="btn btn-gold" onclick="admCoins()" style="margin-bottom:8px;">Выдать монеты</button>
+      <input type="number" id="adm-lvl" placeholder="Уровень предмета (1 - 500)">
+      <button class="btn" onclick="admItem()" style="margin-bottom:10px;">Выдать предмет в инвентарь</button>
+      <div style="font-size:12px; font-weight:700; margin-bottom:4px;">Цены акций (Stars ⭐):</div>
+      <input type="number" id="p1" placeholder="Цена x2 Монеты">
+      <input type="number" id="p2" placeholder="Цена x2 Руда">
+      <input type="number" id="p3" placeholder="Цена x2 Скорость лабы">
+      <input type="number" id="p4" placeholder="Цена Скип таймера">
+      <button class="btn btn-red" onclick="admPrices()">Сохранить цены в бота</button>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="nav-item active" onclick="tab('field', this)"><span class="nav-ico">🟩</span>Поле</button>
+    <button class="nav-item" onclick="tab('lab', this)"><span class="nav-ico">🧪</span>Лаба</button>
+    <button class="nav-item" onclick="tab('inv', this)"><span class="nav-ico">🎒</span>Инвентарь</button>
+    <button class="nav-item" onclick="tab('mine', this)"><span class="nav-ico">⚔️</span>Шахта/Босс</button>
+    <button class="nav-item" onclick="tab('shop', this)"><span class="nav-ico">⭐</span>Акции</button>
   </div>
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
     const ADMIN_ID = 8087718797;
-    const userId = tg?.initDataUnsafe?.user?.id || 0;
+    let tg = null;
     const params = new URLSearchParams(window.location.search);
-    let prices = { x2coin: Number(params.get('p1')) || 50, x2ore: Number(params.get('p2')) || 50, x2time: Number(params.get('p3')) || 75, skip: Number(params.get('p4')) || 30 };
+    let prices = { x2coin: Number(params.get('p1'))||50, x2ore: Number(params.get('p2'))||50, x2time: Number(params.get('p3'))||75, skip: Number(params.get('p4'))||30 };
+
+    // Уникальные предметы по уровням (Земля -> Камень -> Доски -> Кирпич -> Железо -> Золото -> Алмаз -> ...)
+    const BLOCKS = [
+      null,
+      { i: '🟫', n: 'Земля' }, { i: '🪨', n: 'Камень' }, { i: '🪵', n: 'Доски' }, { i: '🧱', n: 'Кирпич' },
+      { i: '⚙️', n: 'Железо' }, { i: '🪙', n: 'Золото' }, { i: '💠', n: 'Кварц' }, { i: '🔷', n: 'Сапфир' },
+      { i: '💚', n: 'Изумруд' }, { i: '💎', n: 'Алмаз' }, { i: '🔮', n: 'Сфера' }, { i: '🔥', n: 'Магма' },
+      { i: '❄️', n: 'Лёд' }, { i: '⚡', n: 'Молния' }, { i: '🌪️', n: 'Вихрь' }, { i: '☄️', n: 'Метеор' },
+      { i: '🌙', n: 'Луна' }, { i: '☀️', n: 'Солнце' }, { i: '🪐', n: 'Сатурн' }, { i: '🌌', n: 'Галактика' }
+    ];
+    function getBlockInfo(lvl) {
+      if (lvl === 0) return null;
+      if (lvl < BLOCKS.length) return BLOCKS[lvl];
+      const high = [{i:'👑',n:'Корона'},{i:'🔱',n:'Трезубец'},{i:'🛸',n:'НЛО'},{i:'⚛️',n:'Атом'},{i:'🌟',n:'Звезда'}];
+      return high[lvl % high.length];
+    }
+    function getIncome(lvl) { return lvl === 0 ? 0 : Math.max(1, Math.floor(Math.pow(1.42, lvl))); }
 
     const BOSSES = [
-      { id: 1, reqLvl: 50, name: "Страж Пещер", reward: "🧸 Мишка" },
-      { id: 2, reqLvl: 75, name: "Голем Руды", reward: "🧸 Мишка" },
-      { id: 3, reqLvl: 100, name: "Дракон", reward: "🧸 Мишка" },
-      { id: 4, reqLvl: 150, name: "Лорд Теней", reward: "🌹 Роза" },
-      { id: 5, reqLvl: 200, name: "Архимаг", reward: "🌹 Роза" },
-      { id: 6, reqLvl: 300, name: "Титан", reward: "🌹 Роза" },
-      { id: 7, reqLvl: 400, name: "Повелитель", reward: "🌹 Роза" },
-      { id: 8, reqLvl: 500, name: "Абсолют", reward: "🎂 Тортик" }
-    ];
-    const PICKS = [
-      { lvl: 1, name: "Деревянная", power: 5 }, { lvl: 2, name: "Каменная", power: 15 },
-      { lvl: 3, name: "Железная", power: 40 }, { lvl: 4, name: "Алмазная", power: 120 },
-      { lvl: 5, name: "Мифриловая", power: 350 }, { lvl: 6, name: "Космическая", power: 1000 }
+      { id: 1, req: 50, hp: 100, name: "Страж Пещер", rew: "🧸 Мишка" },
+      { id: 2, req: 75, hp: 250, name: "Голем Руды", rew: "🧸 Мишка" },
+      { id: 3, req: 100, hp: 500, name: "Дракон", rew: "🧸 Мишка" },
+      { id: 4, req: 150, hp: 1000, name: "Лорд Теней", rew: "🌹 Роза" },
+      { id: 5, req: 200, hp: 2000, name: "Архимаг", rew: "🌹 Роза" },
+      { id: 6, req: 300, hp: 4000, name: "Титан", rew: "🌹 Роза" },
+      { id: 7, req: 400, hp: 7000, name: "Повелитель", rew: "🌹 Роза" },
+      { id: 8, req: 500, hp: 12000, name: "Абсолют", rew: "🎂 Тортик" }
     ];
 
-    let state = { coins: 150, ore: 50, buyCost: 50, pickLvl: 1, board: Array(16).fill(0), labPack: null, defeatedBosses: [], x2CoinUntil: 0, x2OreUntil: 0, x2TimeUntil: 0 };
-    let selectedIdx = null, audioCtx = null, musicPlaying = false, musicTimer = null;
+    let state = {
+      coins: 150, ore: 50, buyCost: 50, rows: 4,
+      board: Array(16).fill(0),
+      inv: [
+        { uid: 1, type: 'pick', name: 'Деревянная кирка', icon: '🪓', power: 5, dur: 10, maxDur: 10 },
+        { uid: 2, type: 'sword', name: 'Деревянный меч', icon: '🗡️', dmg: 15, dur: 15, maxDur: 15 }
+      ],
+      eqPick: 1, eqSword: 2,
+      labCraft: null, // { name, endTime, tier }
+      bossHp: {}, defeatedBosses: [],
+      x2Coin: 0, x2Ore: 0, x2Time: 0
+    };
+    let selCell = null, audioCtx = null, mPlay = false, mInt = null;
 
-    function playTone(freq, dur = 0.15, type = 'sine') {
+    function tone(f, d = 0.12, t = 'sine') {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = t; o.frequency.value = f;
+      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
     }
-
     function toggleMusic() {
-      musicPlaying = !musicPlaying;
-      document.getElementById('music-toggle').innerText = musicPlaying ? '🔊' : '🔇';
-      if (musicPlaying) {
-        const notes = [261.63, 329.63, 392.00, 523.25]; let s = 0;
-        musicTimer = setInterval(() => { playTone(notes[s++ % notes.length], 0.3, 'triangle'); }, 450);
-      } else clearInterval(musicTimer);
+      mPlay = !mPlay; document.getElementById('music-btn').innerText = mPlay ? '🔊' : '🔇';
+      if (mPlay) {
+        const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63]; let s = 0;
+        mInt = setInterval(() => tone(notes[s++ % notes.length], 0.25, 'triangle'), 450);
+      } else clearInterval(mInt);
     }
 
-    function getIcon(l) { return l === 0 ? '' : l < 10 ? '🔹' : l < 20 ? '💎' : l < 50 ? '🔮' : l < 100 ? '👑' : l < 300 ? '⚡' : '🌟'; }
-    function getIncome(l) { return l === 0 ? 0 : Math.floor(Math.pow(1.45, l)); }
-
-    function switchTab(tab, el) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    function tab(id, el) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById('sec-' + tab).classList.add('active');
+      document.getElementById('sec-' + id).classList.add('active');
       if (el) el.classList.add('active');
-      renderAll();
+      render();
     }
-    function renderAll() {
-      const now = Date.now();
-      const cMult = state.x2CoinUntil > now ? 2 : 1, oMult = state.x2OreUntil > now ? 2 : 1;
+    function getTotalInc() {
+      const m = state.x2Coin > Date.now() ? 2 : 1;
+      return state.board.reduce((s, l) => s + getIncome(l) * m, 0);
+    }
+
+    function render() {
+      const now = Date.now(), inc = getTotalInc();
       document.getElementById('ui-coins').innerText = `${Math.floor(state.coins)} 🪙`;
       document.getElementById('ui-ore').innerText = `${Math.floor(state.ore)} 🪨`;
-      document.getElementById('ui-pick').innerText = `Ур.${state.pickLvl} ⛏️`;
-      document.getElementById('mult-coin').innerText = cMult > 1 ? '(x2)' : '';
-      document.getElementById('mult-ore').innerText = oMult > 1 ? '(x2)' : '';
+      document.getElementById('ui-inc').innerText = `+${inc}`;
+      document.getElementById('m-coin').innerText = state.x2Coin > now ? '(x2)' : '';
+      document.getElementById('m-ore').innerText = state.x2Ore > now ? '(x2)' : '';
       document.getElementById('buy-cost').innerText = state.buyCost;
+      document.getElementById('expand-cost').innerText = Math.max(500, inc * 100);
 
-      const grid = document.getElementById('grid'); grid.innerHTML = ''; let inc = 0;
+      const grid = document.getElementById('grid'); grid.innerHTML = '';
       state.board.forEach((lvl, i) => {
-        inc += getIncome(lvl) * cMult;
         const d = document.createElement('div');
-        d.className = 'cell' + (selectedIdx === i ? ' selected' : '');
+        d.className = 'cell' + (selCell === i ? ' selected' : '');
         d.onclick = () => clickCell(i);
-        if (lvl > 0) d.innerHTML = `<div class="cell-icon">${getIcon(lvl)}</div><div class="cell-lvl">Ур.${lvl}</div>`;
+        if (lvl > 0) {
+          const b = getBlockInfo(lvl);
+          d.innerHTML = `<div class="cell-icon">${b.i}</div><div class="cell-name">${b.n}</div><div class="cell-lvl">${lvl}</div>`;
+        }
         grid.appendChild(d);
       });
-      document.getElementById('ui-income').innerText = `+${inc}`;
 
-      const labEl = document.getElementById('lab-status');
-      if (!state.labPack) labEl.innerHTML = `<div style="opacity:0.6; font-size:13px;">Слот свободен. Выберите кристалл 10+ ур. на поле.</div>`;
-      else {
-        const left = Math.max(0, Math.ceil((state.labPack.endTime - now) / 1000));
-        if (left === 0) labEl.innerHTML = `<div style="color:var(--green); font-weight:700; margin-bottom:8px;">✅ ${state.labPack.name} готов!</div><button class="btn btn-gold" onclick="openLabPack()">🎁 Открыть пак</button>`;
-        else labEl.innerHTML = `<div style="margin-bottom:8px;">⏳ <b>${state.labPack.name}</b>: ${Math.floor(left/60)}м ${left%60}с</div><button class="btn" onclick="buyPromo('skip')">⚡ Скип (${prices.skip} ⭐)</button>`;
+      const slot = document.getElementById('lab-slot'), ctrl = document.getElementById('lab-controls');
+      if (!state.labCraft) {
+        slot.innerHTML = `➕<br><span style="font-size:10px;">Поставить</span>`;
+        ctrl.innerHTML = `<button class="btn" onclick="pickItemForLab()">Выбрать предмет из инвентаря</button>`;
+      } else {
+        const left = Math.max(0, Math.ceil((state.labCraft.endTime - now) / 1000));
+        slot.innerHTML = `📦<br><span style="font-size:10px;">${state.labCraft.name}</span>`;
+        if (left === 0) ctrl.innerHTML = `<button class="btn btn-gold" onclick="claimLabPack()">🎒 Забрать пак в инвентарь</button>`;
+        else ctrl.innerHTML = `<div style="margin-bottom:8px;">⏳ Осталось: <b>${Math.floor(left/60)}м ${left%60}с</b></div><button class="btn" onclick="buyStars('skip')">⚡ Скип (${prices.skip} ⭐)</button>`;
       }
 
-      const pick = PICKS[Math.min(state.pickLvl - 1, PICKS.length - 1)];
-      document.getElementById('mine-pick-info').innerText = `${pick.name} (Ур.${pick.lvl}) — +${pick.power * oMult} 🪨`;
+      const invEl = document.getElementById('inv-list'); invEl.innerHTML = '';
+      if (!state.inv.length) invEl.innerHTML = '<div style="opacity:0.6;font-size:12px;">Пусто</div>';
+      state.inv.forEach(it => {
+        let act = '';
+        if (it.type === 'pack') act = `<button class="btn btn-gold" style="padding:5px;font-size:11px;margin-top:4px;" onclick="openPack(${it.uid})">Открыть</button>`;
+        if (it.type === 'block') act = `<button class="btn btn-sec" style="padding:5px;font-size:11px;margin-top:4px;" onclick="putToField(${it.uid})">На поле</button>`;
+        if (it.type === 'pick') act = state.eqPick === it.uid ? '<div style="color:var(--green);font-size:10px;margin-top:4px;">В руках ✅</div>' : `<button class="btn btn-sec" style="padding:5px;font-size:11px;margin-top:4px;" onclick="state.eqPick=${it.uid};save();render()">Взять</button>`;
+        if (it.type === 'sword') act = state.eqSword === it.uid ? '<div style="color:var(--green);font-size:10px;margin-top:4px;">В руках ✅</div>' : `<button class="btn btn-sec" style="padding:5px;font-size:11px;margin-top:4px;" onclick="state.eqSword=${it.uid};save();render()">Взять</button>`;
+        const sub = it.dur !== undefined ? `Прочн: ${it.dur}/${it.maxDur}` : (it.lvl ? `Ур.${it.lvl}` : 'Контейнер');
+        invEl.innerHTML += `<div class="inv-item"><div style="font-size:24px;">${it.icon}</div><div style="font-size:11px;font-weight:700;">${it.name}</div><div style="font-size:10px;opacity:0.7;">${sub}</div>${act}</div>`;
+      });
 
-      const maxLvl = Math.max(...state.board), bList = document.getElementById('boss-list'); bList.innerHTML = '';
+      const pk = state.inv.find(x => x.uid === state.eqPick);
+      document.getElementById('active-pick-ui').innerHTML = pk ? `В руках: <b>${pk.name}</b> (+${pk.power} 🪨 | Прочн: ${pk.dur}/${pk.maxDur})` : `<span style="color:#ff5252;">Нет кирки! Откройте пак.</span>`;
+      const sw = state.inv.find(x => x.uid === state.eqSword);
+      document.getElementById('active-sword-ui').innerHTML = sw ? `Оружие: <b>${sw.name}</b> (Урон: ${sw.dmg} | Прочн: ${sw.dur}/${sw.maxDur})` : `Нет меча! Выбейте из пака.`;
+
+      const maxB = Math.max(...state.board, ...state.inv.filter(x=>x.type==='block').map(x=>x.lvl));
+      const bList = document.getElementById('boss-list'); bList.innerHTML = '';
       BOSSES.forEach(b => {
-        const def = state.defeatedBosses.includes(b.id), can = maxLvl >= b.reqLvl && !def;
-        bList.innerHTML += `<div class="card" style="background:var(--card2); padding:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div><b>${b.name}</b> (Ур.${b.reqLvl})<br><span style="font-size:12px; color:var(--gold);">${b.reward}</span></div>
-          ${def ? '✅' : `<button class="btn ${can ? 'btn-red' : 'btn-sec'}" style="width:auto; padding:8px 12px;" onclick="fightBoss(${b.id})">${can ? '⚔️ Бой' : '🔒'}</button>`}</div>`;
+        const def = state.defeatedBosses.includes(b.id);
+        const curHp = state.bossHp[b.id] !== undefined ? state.bossHp[b.id] : b.hp;
+        const ok = maxB >= b.req;
+        bList.innerHTML += `<div class="card" style="background:var(--card2);padding:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div><b>${b.name}</b> (Ур.${b.req})<br><span style="font-size:11px;">HP: ${def?0:curHp}/${b.hp} | <b style="color:var(--gold);">${b.rew}</b></span></div>
+          ${def ? '✅' : `<button class="btn ${ok?'btn-red':'btn-sec'}" style="width:auto;padding:7px 10px;" onclick="hitBoss(${b.id})">${ok?'⚔️ Удар':'🔒'}</button>`}</div>`;
       });
 
       document.getElementById('shop-list').innerHTML = `
-        <button class="btn" onclick="buyPromo('x2coin')">🪙 x2 Монеты (1ч) — ${prices.x2coin} ⭐</button>
-        <button class="btn" onclick="buyPromo('x2ore')">🪨 x2 Руда (1ч) — ${prices.x2ore} ⭐</button>
-        <button class="btn" onclick="buyPromo('x2time')">⚡ x2 Скорость лабы (1ч) — ${prices.x2time} ⭐</button>
-        <button class="btn btn-gold" onclick="buyPromo('skip')">⏩ Скип таймера — ${prices.skip} ⭐</button>`;
+        <button class="btn" onclick="buyStars('x2coin')">🪙 x2 Монеты (1ч) — ${prices.x2coin} ⭐</button>
+        <button class="btn" onclick="buyStars('x2ore')">🪨 x2 Руда (1ч) — ${prices.x2ore} ⭐</button>
+        <button class="btn" onclick="buyStars('x2time')">⚡ x2 Скорость лабы (1ч) — ${prices.x2time} ⭐</button>
+        <button class="btn btn-gold" onclick="buyStars('skip')">⏩ Скип таймера — ${prices.skip} ⭐</button>`;
     }
-
     function clickCell(i) {
       const l = state.board[i];
-      if (selectedIdx === null) { if (l > 0) { selectedIdx = i; playTone(400, 0.08); renderAll(); } return; }
-      if (selectedIdx === i) { selectedIdx = null; renderAll(); return; }
-      const sl = state.board[selectedIdx];
-      if (l === sl && l < 500) { state.board[i] = l + 1; state.board[selectedIdx] = 0; selectedIdx = null; playTone(650, 0.15); save(); renderAll(); }
-      else if (l === 0) { state.board[i] = sl; state.board[selectedIdx] = 0; selectedIdx = null; renderAll(); }
-      else { selectedIdx = i; renderAll(); }
+      if (selCell === null) { if (l > 0) { selCell = i; tone(400); render(); } return; }
+      if (selCell === i) { selCell = null; render(); return; }
+      const sl = state.board[selCell];
+      if (l === sl && l < 500) { state.board[i] = l + 1; state.board[selCell] = 0; selCell = null; tone(650); save(); render(); }
+      else if (l === 0) { state.board[i] = sl; state.board[selCell] = 0; selCell = null; render(); }
+      else { selCell = i; render(); }
     }
 
-    function buyCrystal() {
+    function buyBlock() {
       const emp = state.board.map((v, i) => v === 0 ? i : null).filter(v => v !== null);
-      if (!emp.length || state.coins < state.buyCost) return;
+      if (!emp.length) return alert('Поле заполнено!');
+      if (state.coins < state.buyCost) return alert('Мало монет!');
       state.coins -= state.buyCost; state.buyCost = Math.floor(state.buyCost * 1.12);
-      state.board[emp[Math.floor(Math.random() * emp.length)]] = 1; playTone(500, 0.1); save(); renderAll();
+      state.board[emp[Math.floor(Math.random() * emp.length)]] = 1; tone(500); save(); render();
     }
 
-    function sendSelectedToLab() {
-      if (state.labPack || selectedIdx === null) return;
-      const l = state.board[selectedIdx];
-      if (l < 10) return alert('Нужен кристалл от 10 уровня!');
-      let name = "Обычный пак", mins = 30, cost = 20, minP = 1, maxP = 2;
-      if (l >= 20 && l < 50) { name = "Редкий пак"; mins = 180; cost = 80; minP = 2; maxP = 3; }
-      else if (l >= 50 && l < 100) { name = "Эпик пак"; mins = 480; cost = 250; minP = 3; maxP = 5; }
-      else if (l >= 100) { name = "Мифик пак"; mins = 960; cost = 700; minP = 5; maxP = 6; }
-      if (state.ore < cost) return alert(`Нужно ${cost} 🪨 руды!`);
-      const tMult = state.x2TimeUntil > Date.now() ? 0.5 : 1;
-      state.ore -= cost; state.board[selectedIdx] = 0; selectedIdx = null;
-      state.labPack = { name, endTime: Date.now() + mins * 60000 * tMult, minP, maxP };
-      save(); switchTab('lab', document.querySelectorAll('.nav-item')[1]);
+    function expandRow() {
+      const cost = Math.max(500, getTotalInc() * 100);
+      if (state.coins < cost) return alert(`Нужно ${cost} 🪙!`);
+      state.coins -= cost; state.rows += 1; state.board.push(0, 0, 0, 0);
+      tone(700); save(); render();
     }
 
-    function openLabPack() {
-      if (!state.labPack) return;
-      const np = Math.floor(Math.random() * (state.labPack.maxP - state.labPack.minP + 1)) + state.labPack.minP;
-      if (np > state.pickLvl) { state.pickLvl = np; alert(`🎉 Новая кирка Ур.${np}!`); }
-      else { state.ore += 100 * np; alert(`Повторная кирка: +${100 * np} 🪨 руды!`); }
-      state.labPack = null; playTone(800, 0.25); save(); renderAll();
+    function takeToInv() {
+      if (selCell === null || state.board[selCell] === 0) return alert('Выберите предмет на поле!');
+      const lvl = state.board[selCell], b = getBlockInfo(lvl);
+      state.inv.push({ uid: Date.now() + Math.random(), type: 'block', lvl, name: b.n, icon: b.i });
+      state.board[selCell] = 0; selCell = null; save(); render();
+    }
+
+    function putToField(uid) {
+      const emp = state.board.map((v, i) => v === 0 ? i : null).filter(v => v !== null);
+      if (!emp.length) return alert('Нет свободных клеток!');
+      const idx = state.inv.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      state.board[emp[0]] = state.inv[idx].lvl; state.inv.splice(idx, 1); save(); render();
+    }
+
+    function pickItemForLab() {
+      if (state.labCraft) return;
+      const items = state.inv.filter(x => x.type === 'block' && x.lvl >= 10);
+      const box = document.getElementById('lab-picker'), list = document.getElementById('lab-picker-list');
+      box.style.display = 'block'; list.innerHTML = '';
+      if (!items.length) { list.innerHTML = '<div style="font-size:12px;">Нет предметов 10+ ур. в инвентаре!</div>'; return; }
+      items.forEach(it => list.innerHTML += `<div class="inv-item" onclick="startLabCraft(${it.uid})"><div style="font-size:24px;">${it.icon}</div><div style="font-size:11px;">${it.name} Ур.${it.lvl}</div></div>`);
+    }
+
+    function startLabCraft(uid) {
+      const idx = state.inv.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      const lvl = state.inv[idx].lvl;
+      let name = "Обычный пак", mins = 30, oreCost = 20, tier = 1;
+      if (lvl >= 20 && lvl < 50) { name = "Редкий пак"; mins = 180; oreCost = 80; tier = 2; }
+      else if (lvl >= 50 && lvl < 100) { name = "Эпик пак"; mins = 480; oreCost = 250; tier = 3; }
+      else if (lvl >= 100) { name = "Мифик пак"; mins = 960; oreCost = 700; tier = 4; }
+      if (state.ore < oreCost) return alert(`Нужно ${oreCost} 🪨 руды!`);
+      const tMult = state.x2Time > Date.now() ? 0.5 : 1;
+      state.ore -= oreCost; state.inv.splice(idx, 1);
+      state.labCraft = { name, endTime: Date.now() + mins * 60000 * tMult, tier };
+      document.getElementById('lab-picker').style.display = 'none'; save(); render();
+    }
+
+    function claimLabPack() {
+      if (!state.labCraft) return;
+      state.inv.push({ uid: Date.now(), type: 'pack', name: state.labCraft.name, icon: '📦', tier: state.labCraft.tier });
+      state.labCraft = null; save(); render(); alert('Пак в инвентаре!');
+    }
+
+    function openPack(uid) {
+      const idx = state.inv.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      const tier = state.inv[idx].tier || 1; state.inv.splice(idx, 1);
+      const drops = [
+        { type: 'pick', name: 'Деревянная кирка', icon: '🪓', power: 5, dur: 10, maxDur: 10 },
+        { type: 'pick', name: 'Каменная кирка', icon: '⛏️', power: 15, dur: 25, maxDur: 25 },
+        { type: 'pick', name: 'Железная кирка', icon: '⚒️', power: 40, dur: 25, maxDur: 25 },
+        { type: 'sword', name: 'Каменный меч', icon: '🗡️', dmg: 40, dur: 20, maxDur: 20 },
+        { type: 'sword', name: 'Железный меч', icon: '⚔️', dmg: 120, dur: 30, maxDur: 30 },
+        { type: 'sword', name: 'Алмазный меч', icon: '🔱', dmg: 450, dur: 50, maxDur: 50 }
+      ];
+      const item = { ...drops[Math.floor(Math.random() * (Math.min(drops.length - 1, tier + 1) + 1))], uid: Date.now() + Math.random() };
+      state.inv.push(item);
+      if (item.type === 'pick' && !state.eqPick) state.eqPick = item.uid;
+      if (item.type === 'sword' && !state.eqSword) state.eqSword = item.uid;
+      tone(800, 0.25); save(); render(); alert(`🎉 Выпало: ${item.name} (Прочность: ${item.dur})!`);
     }
 
     function mineOre() {
-      const oMult = state.x2OreUntil > Date.now() ? 2 : 1;
-      state.ore += PICKS[Math.min(state.pickLvl - 1, PICKS.length - 1)].power * oMult;
-      playTone(220, 0.08, 'square'); save(); renderAll();
+      const pk = state.inv.find(x => x.uid === state.eqPick);
+      if (!pk) return alert('Возьмите кирку в Инвентаре!');
+      state.ore += pk.power * (state.x2Ore > Date.now() ? 2 : 1);
+      pk.dur -= 1;
+      if (pk.dur <= 0) { state.inv = state.inv.filter(x => x.uid !== pk.uid); state.eqPick = null; alert('💥 Кирка сломалась!'); }
+      tone(220, 0.08, 'square'); save(); render();
     }
 
-    function fightBoss(id) {
+    function hitBoss(id) {
       const b = BOSSES.find(x => x.id === id);
-      if (Math.max(...state.board) < b.reqLvl) return alert(`Нужен Ур.${b.reqLvl}!`);
-      state.defeatedBosses.push(id); save(); renderAll();
-      alert(`🏆 Босс побеждён! Заявка на ${b.reward} отправлена админу.`);
-      if (tg) tg.sendData(JSON.stringify({ action: "boss_win", boss: b.name, reward: b.reward }));
+      const maxB = Math.max(...state.board, ...state.inv.filter(x=>x.type==='block').map(x=>x.lvl));
+      if (maxB < b.req) return alert(`Нужен предмет ${b.req} ур.!`);
+      const sw = state.inv.find(x => x.uid === state.eqSword);
+      if (!sw) return alert('Возьмите меч в Инвентаре!');
+      if (state.bossHp[id] === undefined) state.bossHp[id] = b.hp;
+      state.bossHp[id] -= sw.dmg; sw.dur -= 1;
+      if (sw.dur <= 0) { state.inv = state.inv.filter(x => x.uid !== sw.uid); state.eqSword = null; alert('💥 Меч сломался!'); }
+      if (state.bossHp[id] <= 0) {
+        state.defeatedBosses.push(id); alert(`🏆 Босс побеждён! Награда ${b.rew} отправлена админу.`);
+        if (tg) tg.sendData(JSON.stringify({ action: "boss_win", boss: b.name, reward: b.rew }));
+      }
+      tone(160, 0.12, 'sawtooth'); save(); render();
     }
 
-    function buyPromo(item) { if (tg) tg.sendData(JSON.stringify({ action: "buy_stars", item })); }
-    function adminGiveCoins() { const v = Number(document.getElementById('adm-coins').value); if (v > 0) { state.coins += v; save(); renderAll(); } }
-    function adminGiveCrystal() {
-      const l = Number(document.getElementById('adm-lvl').value), emp = state.board.map((v, i) => v === 0 ? i : null).filter(v => v !== null);
-      if (emp.length && l >= 1 && l <= 500) { state.board[emp[0]] = l; save(); renderAll(); }
+    function buyStars(item) {
+      if (!tg || !tg.initData) return alert('Откройте игру через кнопку «🎮 Открыть игру» внизу чата!');
+      tg.sendData(JSON.stringify({ action: "buy_stars", item }));
     }
-    function adminSavePrices() {
-      const np = { x2coin: Number(document.getElementById('p-x2coin').value)||prices.x2coin, x2ore: Number(document.getElementById('p-x2ore').value)||prices.x2ore, x2time: Number(document.getElementById('p-x2time').value)||prices.x2time, skip: Number(document.getElementById('p-skip').value)||prices.skip };
+    function admCoins() { const v = Number(document.getElementById('adm-coins').value); if (v>0) { state.coins+=v; save(); render(); alert('Выдано!'); } }
+    function admItem() {
+      const l = Number(document.getElementById('adm-lvl').value);
+      if (l>=1 && l<=500) { const b = getBlockInfo(l); state.inv.push({ uid: Date.now(), type: 'block', lvl: l, name: b.n, icon: b.i }); save(); render(); alert('В инвентаре!'); }
+    }
+    function admPrices() {
+      const np = { x2coin: Number(document.getElementById('p1').value)||prices.x2coin, x2ore: Number(document.getElementById('p2').value)||prices.x2ore, x2time: Number(document.getElementById('p3').value)||prices.x2time, skip: Number(document.getElementById('p4').value)||prices.skip };
       if (tg) tg.sendData(JSON.stringify({ action: "set_prices", prices: np }));
     }
 
-    const grant = params.get('grant');
-    if (grant) {
-      if (grant === 'x2coin') state.x2CoinUntil = Date.now() + 3600000;
-      if (grant === 'x2ore') state.x2OreUntil = Date.now() + 3600000;
-      if (grant === 'x2time') state.x2TimeUntil = Date.now() + 3600000;
-      if (grant === 'skip' && state.labPack) state.labPack.endTime = Date.now();
-      window.history.replaceState({}, '', window.location.pathname);
-    }
+    window.onload = () => {
+      tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready(); tg.expand();
+        if (tg.initDataUnsafe?.user?.id === ADMIN_ID) document.getElementById('nav').innerHTML += `<button class="nav-item" onclick="tab('admin', this)"><span class="nav-ico">👑</span>Админ</button>`;
+      }
+      const g = params.get('grant');
+      if (g) {
+        if (g === 'x2coin') state.x2Coin = Date.now() + 3600000;
+        if (g === 'x2ore') state.x2Ore = Date.now() + 3600000;
+        if (g === 'x2time') state.x2Time = Date.now() + 3600000;
+        if (g === 'skip' && state.labCraft) state.labCraft.endTime = Date.now();
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      render();
+    };
 
-    if (userId === ADMIN_ID) document.getElementById('bottom-nav').innerHTML += `<button class="nav-item" onclick="switchTab('admin', this)"><span class="nav-ico">👑</span>Админ</button>`;
-
-    setInterval(() => {
-      const cMult = state.x2CoinUntil > Date.now() ? 2 : 1; let inc = 0;
-      state.board.forEach(l => inc += getIncome(l) * cMult);
-      if (inc > 0) { state.coins += inc; save(); }
-      renderAll();
-    }, 1000);
-
-    function save() { localStorage.setItem('crystal_empire_v2', JSON.stringify(state)); }
-    function load() { const s = localStorage.getItem('crystal_empire_v2'); if (s) state = { ...state, ...JSON.parse(s) }; }
-    load(); renderAll();
+    setInterval(() => { const inc = getTotalInc(); if (inc > 0) { state.coins += inc; save(); } render(); }, 1000);
+    function save() { localStorage.setItem('craft_empire_v3', JSON.stringify(state)); }
+    function load() { const s = localStorage.getItem('craft_empire_v3'); if (s) state = { ...state, ...JSON.parse(s) }; }
+    load();
   </script>
 </body>
 </html>
