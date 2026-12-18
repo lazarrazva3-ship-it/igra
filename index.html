@@ -121,7 +121,7 @@
       musicPlaying = !musicPlaying;
       document.getElementById('music-toggle').innerText = musicPlaying ? '🔊' : '🔇';
       if (musicPlaying) {
-        const notes =; let s = 0;
+        const notes = [261.63, 329.63, 392.00, 523.25]; let s = 0;
         musicTimer = setInterval(() => { playTone(notes[s++ % notes.length], 0.3, 'triangle'); }, 450);
       } else clearInterval(musicTimer);
     }
