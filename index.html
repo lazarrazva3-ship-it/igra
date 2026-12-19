@@ -46,7 +46,7 @@
   <script>
     const ADMIN_ID = 8087718797;
     const params = new URLSearchParams(window.location.search);
-    const mode = params.get('mode') || 'wheel';
+    const mode = params.get('mode') || (params.get('id') ? 'lot' : 'wheel');
     const lotId = params.get('id') || '';
     const title = params.get('title') || 'Розыгрыш призов';
     const status = params.get('status') || 'active';
@@ -56,6 +56,7 @@
     const myTicket = params.get('ticket') || '';
     const botUser = params.get('bot') || 'Kristal_labot';
 
+    let allWheels = [];
     let wheelData = null;
     if (params.get('wid')) {
       wheelData = {
@@ -139,7 +140,13 @@
         const isFinished = wheelData.status === 'end' || sold >= wheelData.max_tickets;
         const slices = getSlices(wheelData).filter(s => !s.free);
 
-        let html = `<div class="card" style="text-align:center;">
+        let switcher = "";
+        if (allWheels.length > 1) {
+          switcher = `<div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;">` +
+            allWheels.map(w => `<button class="btn btn-sm" style="background:${String(w.id)===String(wheelData.id)?'#6366f1':'#26293a'};" onclick="selectWheel('${w.id}')">🎡 #${w.id}</button>`).join("") +
+            `</div>`;
+        }
+        let html = switcher + `<div class="card" style="text-align:center;">
           <div class="section-lbl">🎡 Платный розыгрыш #${wheelData.id}</div>
           <div style="font-weight:800;font-size:17px;margin-bottom:8px;">${wheelData.title}</div>
           <div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheel" width="250" height="250"></canvas><div class="wheel-center">💎</div></div>
@@ -222,15 +229,27 @@
     function goBot(p) { const url = 'https://' + 't.me/' + botUser + '?start=' + p; tg?.openTelegramLink ? (tg.openTelegramLink(url), setTimeout(() => tg.close(), 150)) : (window.location.href = url); }
     function buyWheelTicket() { if (wheelData) goBot('buywheel_' + wheelData.id + '_' + buyQty); }
 
+    function selectWheel(id) {
+      const found = allWheels.find(w => String(w.id) === String(id));
+      if (found) { wheelData = found; buyQty = 1; render(); }
+    }
+
     window.onload = async () => {
       tg = window.Telegram?.WebApp;
       if (tg) { tg.ready(); tg.expand(); }
-      if (!wheelData) {
-        try {
-          const resp = await fetch('wheel.json?t=' + Date.now());
-          if (resp.ok) { const d = await resp.json(); if (d && d.id) wheelData = d; }
-        } catch (e) {}
-      }
+      try {
+        const resp = await fetch('wheel.json?t=' + Date.now());
+        if (resp.ok) {
+          const d = await resp.json();
+          if (Array.isArray(d) && d.length > 0) {
+            allWheels = d;
+            if (!wheelData) wheelData = allWheels[0];
+          } else if (d && d.id) {
+            allWheels = [d];
+            if (!wheelData) wheelData = d;
+          }
+        }
+      } catch (e) {}
       switchTab(mode);
     };
   </script>
