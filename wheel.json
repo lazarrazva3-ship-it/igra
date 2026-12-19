@@ -1,1 +1,1 @@
-{"id": "1007", "title": "Рулетка на Мишку", "price": 1, "max_tickets": 2, "prizes": ["Мишка"], "buyers": [], "winners": [], "status": "active"}
+{"id": "1007", "title": "Рулетка на Мишку", "price": 1, "max_tickets": 2, "prizes": ["Мишка"], "buyers": ["@Iazrr", "@Iazrr"], "winners": ["@Iazrr (Мишка)"], "status": "end"}
