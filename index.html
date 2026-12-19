@@ -7,94 +7,37 @@
   <script id="tg-sdk"></script>
   <script>document.getElementById('tg-sdk').src = 'https://' + 'telegram.org/js/telegram-web-app.js';</script>
   <style>
-    :root {
-      --bg: #0f1118;
-      --card: rgba(26, 29, 44, 0.88);
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --gold: #f59e0b;
-      --green: #10b981;
-    }
+    :root { --bg: #0f1118; --card: rgba(26, 29, 44, 0.9); --border: rgba(255, 255, 255, 0.08); --text: #f8fafc; --muted: #94a3b8; --accent: #6366f1; --gold: #f59e0b; --green: #10b981; }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; padding: 14px 14px 80px;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-      color: var(--text); min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center;
-      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f1118 65%);
-    }
+    body { margin: 0; padding: 14px 14px 80px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f1118 65%); }
     .container { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
     .section-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
     .desc { font-size: 14px; line-height: 1.45; color: #e2e8f0; white-space: pre-wrap; margin-bottom: 10px; }
-
-    /* Колесо рулетки */
     .wheel-wrap { position: relative; width: 250px; height: 250px; margin: 6px auto 14px; }
-    .wheel-pointer {
-      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-      width: 24px; height: 28px; background: #fff; border-radius: 50% 50% 50% 0;
-      transform: translateX(-50%) rotate(-45deg); z-index: 10;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 3px solid #6366f1;
-    }
-    canvas#wheel {
-      width: 100%; height: 100%; border-radius: 50%;
-      box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(0,0,0,0.5);
-      transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.25, 1);
-    }
-    .wheel-center {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 64px; height: 64px; border-radius: 50%; background: #1e1b4b;
-      border: 4px solid #818cf8; display: flex; justify-content: center; align-items: center;
-      font-size: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); z-index: 5;
-    }
-
-    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .wheel-pointer { position: absolute; top: -10px; left: 50%; width: 24px; height: 28px; background: #fff; border-radius: 50% 50% 50% 0; transform: translateX(-50%) rotate(-45deg); z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 3px solid #6366f1; }
+    canvas#wheel { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(0,0,0,0.5); transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.25, 1); }
+    .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%; background: #1e1b4b; border: 4px solid #818cf8; display: flex; justify-content: center; align-items: center; font-size: 26px; z-index: 5; }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .stat-box { background: rgba(0,0,0,0.28); padding: 10px; border-radius: 14px; text-align: center; border: 1px solid var(--border); }
     .stat-lbl { font-size: 11px; color: var(--muted); }
     .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
-
-    .prize-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 14px; margin-bottom: 8px;
-    }
-    .btn {
-      background: var(--accent); border: none; color: #fff;
-      padding: 13px; border-radius: 14px; font-weight: 700; font-size: 14px; width: 100%; cursor: pointer;
-    }
-    .btn:active { transform: scale(0.98); }
+    .prize-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 10px 12px; border-radius: 14px; margin-bottom: 8px; font-size: 13px; }
+    .btn { background: var(--accent); border: none; color: #fff; padding: 13px; border-radius: 14px; font-weight: 700; font-size: 14px; width: 100%; cursor: pointer; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
     .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; border-radius: 10px; }
-
-    input, textarea, select {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; margin-bottom: 10px; font-family: inherit;
-    }
+    .btn-sm { padding: 8px 10px; font-size: 12px; width: auto; border-radius: 10px; }
+    input { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; }
     .captcha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .cap-cell { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 14px; aspect-ratio: 1/1; font-size: 28px; display: flex; justify-content: center; align-items: center; }
-
-    /* Нижняя навигация */
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #131520;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 3px; padding: 4px 10px;
-    }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131520; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 3px; padding: 4px 10px; }
     .nav-btn.active { color: #818cf8; font-weight: 700; }
     .nav-ico { font-size: 19px; }
   </style>
 </head>
 <body>
-  <div class="container" id="app"></div>
-
+  <div class="container" id="app"><div class="card" style="text-align:center;">⏳ Загрузка...</div></div>
   <div class="nav">
     <button class="nav-btn active" id="nav-wheel" onclick="switchTab('wheel')"><span class="nav-ico">🎡</span>Розыгрыши</button>
     <button class="nav-btn" id="nav-lot" onclick="switchTab('lot')"><span class="nav-ico">🎲</span>Конкурс</button>
@@ -103,7 +46,7 @@
   <script>
     const ADMIN_ID = 8087718797;
     const params = new URLSearchParams(window.location.search);
-    const mode = params.get('mode') || 'lot';
+    const mode = params.get('mode') || 'wheel';
     const lotId = params.get('id') || '';
     const title = params.get('title') || 'Розыгрыш призов';
     const status = params.get('status') || 'active';
@@ -113,19 +56,20 @@
     const myTicket = params.get('ticket') || '';
     const botUser = params.get('bot') || 'Kristal_labot';
 
-    const wId = params.get('wid') || '';
-    const wTitle = params.get('wtitle') || 'Колесо Фортуны';
-    const wPrice = Number(params.get('wprice')) || 5;
-    const wMax = Number(params.get('wmax')) || 10;
-    const wSold = Number(params.get('wsold')) || 0;
-    const wPrizes = (params.get('wprizes') || '1-е место: Приз').split('|');
-    const wBuyers = (params.get('wbuyers') || '').split(',').filter(Boolean);
-    let buyQty = 1;
-    const wWinners = (params.get('wwin') || '').split(',').filter(Boolean);
-    const wStatus = params.get('wstatus') || (wId ? 'active' : 'empty');
+    let wheelData = null;
+    if (params.get('wid')) {
+      wheelData = {
+        id: params.get('wid'), title: params.get('wtitle') || 'Колесо Фортуны',
+        price: Number(params.get('wprice')) || 5, max_tickets: Number(params.get('wmax')) || 10,
+        prizes: (params.get('wprizes') || 'Приз').split('|'),
+        buyers: (params.get('wbuyers') || '').split(',').filter(Boolean),
+        winners: (params.get('wwin') || '').split(',').filter(Boolean),
+        status: params.get('wstatus') || 'active'
+      };
+    }
 
-    let tg = null, currentTab = mode, captchaSolved = !useCaptcha, targetIdx = Math.floor(Math.random() * 6);
-    let createType = 'free';
+    let tg = null, currentTab = mode, captchaSolved = !useCaptcha, targetIdx = Math.floor(Math.random() * 6), buyQty = 1;
+    const PALETTE = ['#a855f7', '#ec4899', '#f97316', '#eab308', '#38bdf8', '#10b981', '#8b5cf6', '#f43f5e', '#06b6d4'];
 
     function switchTab(t) {
       currentTab = t;
@@ -134,197 +78,140 @@
       render();
     }
 
-    function getGroupedSlices() {
+    function getSlices(w) {
       const counts = {};
-      wBuyers.forEach(name => { counts[name] = (counts[name] || 0) + 1; });
-      const palette = ["#a855f7", "#ec4899", "#f97316", "#eab308", "#38bdf8", "#10b981", "#8b5cf6", "#f43f5e", "#06b6d4"];
-      const slices = Object.entries(counts).map(([name, cnt], idx) => ({
-        name, cnt, color: palette[idx % palette.length], free: false
-      }));
-      const freeCnt = Math.max(0, wMax - wSold);
-      if (freeCnt > 0) {
-        slices.push({ name: `Свободно (${freeCnt})`, cnt: freeCnt, color: "#1e2235", free: true });
-      }
+      (w.buyers || []).forEach(n => { counts[n] = (counts[n] || 0) + 1; });
+      const slices = Object.entries(counts).map(([name, cnt], idx) => ({ name, cnt, color: PALETTE[idx % PALETTE.length], free: false }));
+      const freeCnt = Math.max(0, w.max_tickets - (w.buyers || []).length);
+      if (freeCnt > 0) slices.push({ name: 'Свободно', cnt: freeCnt, color: '#1e2235', free: true });
       return slices;
     }
 
-    function drawWheelCanvas() {
-      const canvas = document.getElementById("wheel");
+    function drawWheelCanvas(w) {
+      const canvas = document.getElementById('wheel');
       if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const slices = getGroupedSlices();
-      const total = Math.max(wMax, 1);
-
+      const ctx = canvas.getContext('2d'), slices = getSlices(w), total = Math.max(w.max_tickets, 1);
       ctx.clearRect(0, 0, 250, 250);
       let startAngle = -Math.PI / 2;
 
       slices.forEach(sl => {
-        const arc = (sl.cnt / total) * 2 * Math.PI;
-        const endAngle = startAngle + arc;
+        const arc = (sl.cnt / total) * 2 * Math.PI, endAngle = startAngle + arc;
+        ctx.beginPath(); ctx.moveTo(125, 125); ctx.arc(125, 125, 122, startAngle, endAngle);
+        ctx.fillStyle = sl.color; ctx.fill();
+        ctx.strokeStyle = '#0f1118'; ctx.lineWidth = 2; ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(125, 125);
-        ctx.arc(125, 125, 122, startAngle, endAngle);
-        ctx.fillStyle = sl.color;
-        ctx.fill();
-        ctx.strokeStyle = "#0f1118";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Рисуем имя участника внутри сектора, если сектор достаточно широкий
-        if (arc > 0.22) {
-          ctx.save();
-          ctx.translate(125, 125);
-          ctx.rotate(startAngle + arc / 2);
-          ctx.textAlign = "right";
-          ctx.fillStyle = sl.free ? "#64748b" : "#ffffff";
-          ctx.font = "bold 11px sans-serif";
-          const label = sl.free ? `${sl.cnt} бил.` : `${sl.name.slice(0, 11)} (${sl.cnt})`;
-          ctx.fillText(label, 112, 4);
+        if (arc > 0.18) {
+          ctx.save(); ctx.translate(125, 125); ctx.rotate(startAngle + arc / 2);
+          ctx.textAlign = 'right'; ctx.fillStyle = sl.free ? '#64748b' : '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(sl.free ? `${sl.cnt} бил.` : `${sl.name.slice(0, 10)} (${sl.cnt})`, 112, 4);
           ctx.restore();
         }
         startAngle = endAngle;
       });
     }
 
+    function spinWheelAnim() {
+      const c = document.getElementById('wheel');
+      if (c) c.style.transform = `rotate(${1800 + Math.floor(Math.random() * 360)}deg)`;
+    }
+
     function setQty(delta, exact = false) {
-      const left = Math.max(1, wMax - wSold);
+      if (!wheelData) return;
+      const left = Math.max(1, wheelData.max_tickets - (wheelData.buyers || []).length);
       buyQty = exact ? delta : buyQty + delta;
       if (buyQty < 1) buyQty = 1;
       if (buyQty > left) buyQty = left;
-      const inp = document.getElementById("qty-input");
+      const inp = document.getElementById('qty-input');
       if (inp) inp.value = buyQty;
-      const btn = document.getElementById("buy-wheel-btn");
-      if (btn) btn.innerText = `🎟 Купить ${buyQty} бил. за ${buyQty * wPrice} Stars ⭐`;
+      const btn = document.getElementById('buy-wheel-btn');
+      if (btn) btn.innerText = `🎟 Купить ${buyQty} бил. за ${buyQty * wheelData.price} Stars ⭐`;
     }
-
-    function spinWheelAnim() {
-      const canvas = document.getElementById('wheel');
-      if (!canvas) return;
-      const deg = 1800 + Math.floor(Math.random() * 360);
-      canvas.style.transform = `rotate(${deg}deg)`;
-    }
-
     function render() {
       const app = document.getElementById('app');
 
       if (currentTab === 'wheel') {
-        if (wStatus === 'empty') {
+        if (!wheelData || !wheelData.id) {
           app.innerHTML = `<div class="card" style="text-align:center;"><div style="font-size:42px;margin-bottom:8px;">🎡</div><div style="font-weight:700;font-size:16px;">Активных платных розыгрышей пока нет</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Загляните позже или перейдите во вкладку «Конкурс»</div></div>`;
           return;
         }
-        const isFinished = wStatus === 'end' || wSold >= wMax;
-        let html = `
-          <div class="card" style="text-align:center;">
-            <div class="section-lbl">🎡 Платный розыгрыш #${wId}</div>
-            <div style="font-weight:800;font-size:17px;margin-bottom:8px;">${wTitle}</div>
-            <div class="wheel-wrap">
-              <div class="wheel-pointer"></div>
-              <canvas id="wheel" width="250" height="250"></canvas>
-              <div class="wheel-center">💎</div>
-            </div>
-            <div class="stats-row">
-              <div class="stat-box"><div class="stat-lbl">Статус</div><div class="stat-val" style="color:${isFinished?'#10b981':'#818cf8'};">${isFinished ? '🎉 Разыграно!' : '🟢 Идёт набор'}</div></div>
-              <div class="stat-box"><div class="stat-lbl">Билетов куплено</div><div class="stat-val">🎟 ${wSold} / ${wMax}</div></div>
-            </div>
-        `;
+        const sold = (wheelData.buyers || []).length;
+        const isFinished = wheelData.status === 'end' || sold >= wheelData.max_tickets;
+        const slices = getSlices(wheelData).filter(s => !s.free);
+
+        let html = `<div class="card" style="text-align:center;">
+          <div class="section-lbl">🎡 Платный розыгрыш #${wheelData.id}</div>
+          <div style="font-weight:800;font-size:17px;margin-bottom:8px;">${wheelData.title}</div>
+          <div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheel" width="250" height="250"></canvas><div class="wheel-center">💎</div></div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-lbl">Статус</div><div class="stat-val" style="color:${isFinished?'#10b981':'#818cf8'};">${isFinished ? '🎉 Разыграно!' : '🟢 Идёт набор'}</div></div>
+            <div class="stat-box"><div class="stat-lbl">Билетов куплено</div><div class="stat-val">🎟 ${sold} / ${wheelData.max_tickets}</div></div>
+          </div>`;
+
         if (!isFinished) {
-          const left = Math.max(1, wMax - wSold);
+          const left = Math.max(1, wheelData.max_tickets - sold);
           if (buyQty > left) buyQty = left;
-          html += `
-            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+          html += `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Выберите количество билетов перед оплатой:</div>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
               <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(-1)">-1</button>
-              <input id="qty-input" type="number" value="${buyQty}" min="1" max="${left}" onchange="setQty(Number(this.value), true)" style="margin:0; text-align:center; font-weight:700; padding:8px;">
+              <input id="qty-input" type="number" value="${buyQty}" min="1" max="${left}" onchange="setQty(Number(this.value), true)" style="text-align:center; font-weight:700; padding:8px;">
               <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(1)">+1</button>
               <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(5)">+5</button>
               <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(${left}, true)">MAX</button>
             </div>
-            <button id="buy-wheel-btn" class="btn btn-gold" onclick="buyWheelTicket()">🎟 Купить ${buyQty} бил. за ${buyQty * wPrice} Stars ⭐</button>
-          `;
+            <button id="buy-wheel-btn" class="btn btn-gold" onclick="buyWheelTicket()">🎟 Купить ${buyQty} бил. за ${buyQty * wheelData.price} Stars ⭐</button>`;
         } else {
           html += `<button class="btn" onclick="spinWheelAnim()">🔄 Крутить колесо ещё раз</button>`;
         }
         html += `</div>`;
 
-        if (wWinners.length > 0) {
-          html += `<div class="card"><div class="section-lbl">🏆 Победители колеса</div>`;
-          wWinners.forEach((w, idx) => {
-            html += `<div class="prize-row"><span><b>${idx + 1}-е место</b></span><span style="color:#fbbf24;font-weight:700;">${w}</span></div>`;
-          });
-          html += `</div>`;
+        if (wheelData.winners && wheelData.winners.length > 0) {
+          html += `<div class="card"><div class="section-lbl">🏆 Победители колеса</div>` +
+            wheelData.winners.map((w, i) => `<div class="prize-row"><span><b>${i+1}-е место</b></span><span style="color:#fbbf24;font-weight:700;">${w}</span></div>`).join('') + `</div>`;
         }
-
-        html += `<div class="card"><div class="section-lbl">🎁 Призовые места</div>`;
-        wPrizes.forEach((p, idx) => {
-          html += `<div class="prize-row"><span>${p}</span><span style="font-size:12px;color:var(--muted);">${idx + 1}-е место</span></div>`;
-        });
-        html += `</div>`;
+        if (slices.length > 0) {
+          html += `<div class="card"><div class="section-lbl">👥 Участники в колесе</div>` +
+            slices.map(s => `<div class="prize-row"><span><b style="color:${s.color};">●</b> ${s.name}</span><span><b>${s.cnt} бил.</b> (${((s.cnt/wheelData.max_tickets)*100).toFixed(1)}%)</span></div>`).join('') + `</div>`;
+        }
+        html += `<div class="card"><div class="section-lbl">🎁 Призовые места</div>` +
+          (wheelData.prizes || ['Приз']).map((p, i) => `<div class="prize-row"><span>${p}</span><span style="font-size:12px;color:var(--muted);">${i+1}-е место</span></div>`).join('') + `</div>`;
 
         app.innerHTML = html;
-        drawWheelCanvas();
+        drawWheelCanvas(wheelData);
         if (isFinished) setTimeout(spinWheelAnim, 300);
         return;
       }
-      if (currentTab === 'create') {
-        const uid = tg?.initDataUnsafe?.user?.id || 0;
-        const isAdmin = uid === ADMIN_ID;
-        let html = `<div class="card"><div class="section-lbl">➕ Создать розыгрыш</div>`;
-        if (isAdmin) {
-          html += `
-            <div style="display:flex; gap:6px; margin-bottom:12px;">
-              <button class="btn btn-sm" style="flex:1; background:${createType==='free'?'#6366f1':'#26293a'}; color:#fff;" onclick="createType='free';render()">Обычный (Бесплатный)</button>
-              <button class="btn btn-sm" style="flex:1; background:${createType==='wheel'?'#f59e0b':'#26293a'}; color:${createType==='wheel'?'#111':'#fff'};" onclick="createType='wheel';render()">🎡 Платный (Колесо)</button>
-            </div>
-          `;
-        }
 
-        if (createType === 'wheel' && isAdmin) {
-          html += `
-            <input type="text" id="cw-title" placeholder="Название розыгрыша (напр. Розыгрыш NFT)">
-            <input type="number" id="cw-price" placeholder="Цена 1 билета в Stars ⭐ (напр. 5)">
-            <input type="number" id="cw-max" placeholder="Всего билетов в колесе (напр. 20)">
-            <input type="text" id="cw-p1" placeholder="Приз 1-е место (напр. Bling Binky)">
-            <input type="text" id="cw-p2" placeholder="Приз 2-е место (необязательно)">
-            <input type="text" id="cw-p3" placeholder="Приз 3-е место (необязательно)">
-            <button class="btn btn-gold" onclick="submitCreateWheel()">🎡 Запустить платное колесо</button>
-          `;
-        } else {
-          html += `
-            <textarea id="cf-text" rows="3" placeholder="Текст поста для конкурса..."></textarea>
-            <input type="text" id="cf-ch" placeholder="Канал публикации (@username)">
-            <input type="number" id="cf-win" placeholder="Количество победителей (напр. 1)">
-            <input type="number" id="cf-mins" placeholder="Через сколько минут итоги (напр. 60)">
-            <button class="btn btn-green" onclick="submitCreateFree()">🚀 Создать конкурс</button>
-          `;
-        }
+      if (currentTab === 'create') {
+        const isAdmin = (tg?.initDataUnsafe?.user?.id || 0) === ADMIN_ID;
+        let html = `<div class="card"><div class="section-lbl">➕ Создать розыгрыш</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Выберите тип розыгрыша — бот запустит настройку в чате:</div>
+          <button class="btn btn-green" style="margin-bottom:10px;" onclick="goBot('newfree')">🎲 Создать обычный конкурс (Бесплатный)</button>`;
+        if (isAdmin) html += `<button class="btn btn-gold" onclick="goBot('newwheel')">🎡 Создать платное колесо (Stars ⭐)</button>`;
         html += `</div>`;
         app.innerHTML = html;
         return;
       }
 
       if (!lotId) {
-        app.innerHTML = `<div class="card" style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">🎲</div><div style="font-weight:700;">Выберите конкурс в боте</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">Откройте раздел «🔥 Конкурсы всех» в чате бота или создайте свой во вкладке «➕ Создать»</div></div>`;
+        app.innerHTML = `<div class="card" style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">🎲</div><div style="font-weight:700;">Выберите конкурс в боте</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">Откройте «🔥 Конкурсы всех» в чате бота или нажмите «➕ Создать»</div></div>`;
         return;
       }
 
       const isEnd = status === 'end';
       let html = `<div class="card"><div class="section-lbl">🧪 Конкурс #${lotId}</div><div class="desc">${title}</div></div>`;
-      if (myTicket) {
-        html += `<div class="card" style="text-align:center;border-color:rgba(16,185,129,0.4);"><div style="color:#6ee7b7;font-size:12px;">Вы участвуете!</div><div style="font-size:22px;font-weight:800;">🎟 Билет №${myTicket}</div></div>`;
-      }
+      if (myTicket) html += `<div class="card" style="text-align:center;border-color:rgba(16,185,129,0.4);"><div style="color:#6ee7b7;font-size:12px;">Вы участвуете!</div><div style="font-size:22px;font-weight:800;">🎟 Билет №${myTicket}</div></div>`;
       if (isEnd) {
         html += `<div class="card"><div class="section-lbl">🏆 Победители</div>` + (winners.map((w,i)=>`<div class="prize-row"><span>${i+1}. ${w}</span></div>`).join('') || 'Подведение итогов...') + `</div>`;
         app.innerHTML = html; return;
       }
-      if (channels.length) {
-        html += `<div class="card"><div class="section-lbl">📢 Подписки</div>` + channels.map(ch=>`<div class="prize-row"><span>${ch}</span><button class="btn btn-sm" onclick="openCh('${ch.replace('@','')}')">Перейти</button></div>`).join('') + `</div>`;
-      }
+      if (channels.length) html += `<div class="card"><div class="section-lbl">📢 Подписки</div>` + channels.map(ch=>`<div class="prize-row"><span>${ch}</span><button class="btn btn-sm" onclick="openCh('${ch.replace('@','')}')">Перейти</button></div>`).join('') + `</div>`;
       if (!myTicket) {
         if (!captchaSolved) {
           html += `<div class="card"><div class="section-lbl">🎮 Нажмите на алмаз 💎</div><div class="captcha-grid">` +
             [0,1,2,3,4,5].map(i=>`<div class="cap-cell" onclick="checkCap(${i})">${i===targetIdx?'💎':'🪨'}</div>`).join('') + `</div></div>`;
         } else {
-          html += `<div class="card"><button class="btn btn-green" onclick="joinLot()">🎟 Получить билет и участвовать</button></div>`;
+          html += `<div class="card"><button class="btn btn-green" onclick="goBot('join_' + lotId)">🎟 Получить билет и участвовать</button></div>`;
         }
       }
       app.innerHTML = html;
@@ -332,26 +219,18 @@
 
     function openCh(u) { const url = 'https://' + 't.me/' + u; tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url); }
     function checkCap(i) { if (i === targetIdx) { captchaSolved = true; render(); } else { targetIdx = Math.floor(Math.random()*6); render(); } }
-    function joinLot() {
-      const url = 'https://' + 't.me/' + botUser + '?start=join_' + lotId;
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
-    }
-    function buyWheelTicket() {
-      const url = 'https://' + 't.me/' + botUser + '?start=buywheel_' + wId + '_' + buyQty;
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
-    }
-    function submitCreateWheel() {
-      const url = "https://" + "t.me/" + botUser + "?start=newwheel";
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
-    }
-    function submitCreateFree() {
-      const url = "https://" + "t.me/" + botUser + "?start=newfree";
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
-    }
+    function goBot(p) { const url = 'https://' + 't.me/' + botUser + '?start=' + p; tg?.openTelegramLink ? (tg.openTelegramLink(url), setTimeout(() => tg.close(), 150)) : (window.location.href = url); }
+    function buyWheelTicket() { if (wheelData) goBot('buywheel_' + wheelData.id + '_' + buyQty); }
 
-    window.onload = () => {
+    window.onload = async () => {
       tg = window.Telegram?.WebApp;
       if (tg) { tg.ready(); tg.expand(); }
+      if (!wheelData) {
+        try {
+          const resp = await fetch('wheel.json?t=' + Date.now());
+          if (resp.ok) { const d = await resp.json(); if (d && d.id) wheelData = d; }
+        } catch (e) {}
+      }
       switchTab(mode);
     };
   </script>
