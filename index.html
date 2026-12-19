@@ -284,20 +284,11 @@
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function submitCreateWheel() {
-      const t = document.getElementById('cw-title').value.trim() || 'Колесо Фортуны';
-      const p = Number(document.getElementById('cw-price').value) || 5;
-      const m = Number(document.getElementById('cw-max').value) || 10;
-      const p1 = document.getElementById('cw-p1').value.trim() || 'Главный приз';
-      const p2 = document.getElementById('cw-p2').value.trim();
-      const p3 = document.getElementById('cw-p3').value.trim();
-      const prizes = [p1, p2, p3].filter(Boolean).join('|');
-      const raw = [t, p, m, prizes].join('~');
-      const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const url = 'https://' + 't.me/' + botUser + '?start=cw_' + b64;
+      const url = "https://" + "t.me/" + botUser + "?start=newwheel";
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function submitCreateFree() {
-      const url = 'https://' + 't.me/' + botUser + '?start=newfree';
+      const url = "https://" + "t.me/" + botUser + "?start=newfree";
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
 
