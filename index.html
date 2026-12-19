@@ -284,26 +284,21 @@
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function submitCreateWheel() {
-      const payload = {
-        action: 'create_wheel',
-        title: document.getElementById('cw-title').value.trim() || 'Колесо Фортуны',
-        price: Number(document.getElementById('cw-price').value) || 5,
-        max: Number(document.getElementById('cw-max').value) || 10,
-        prizes: [document.getElementById('cw-p1').value.trim(), document.getElementById('cw-p2').value.trim(), document.getElementById('cw-p3').value.trim()].filter(Boolean)
-      };
-      if (!payload.prizes.length) payload.prizes = ['Главный приз'];
-      if (tg?.sendData) { tg.sendData(JSON.stringify(payload)); tg.close(); }
+      const t = document.getElementById('cw-title').value.trim() || 'Колесо Фортуны';
+      const p = Number(document.getElementById('cw-price').value) || 5;
+      const m = Number(document.getElementById('cw-max').value) || 10;
+      const p1 = document.getElementById('cw-p1').value.trim() || 'Главный приз';
+      const p2 = document.getElementById('cw-p2').value.trim();
+      const p3 = document.getElementById('cw-p3').value.trim();
+      const prizes = [p1, p2, p3].filter(Boolean).join('|');
+      const raw = [t, p, m, prizes].join('~');
+      const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const url = 'https://' + 't.me/' + botUser + '?start=cw_' + b64;
+      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function submitCreateFree() {
-      const payload = {
-        action: 'create_free',
-        text: document.getElementById('cf-text').value.trim(),
-        ch: document.getElementById('cf-ch').value.trim(),
-        win: Number(document.getElementById('cf-win').value) || 1,
-        mins: Number(document.getElementById('cf-mins').value) || 60
-      };
-      if (!payload.text || !payload.ch.startsWith('@')) return alert('Заполните текст и @канал!');
-      if (tg?.sendData) { tg.sendData(JSON.stringify(payload)); tg.close(); }
+      const url = 'https://' + 't.me/' + botUser + '?start=newfree';
+      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
 
     window.onload = () => {
