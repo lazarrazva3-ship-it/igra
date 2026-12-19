@@ -119,6 +119,8 @@
     const wMax = Number(params.get('wmax')) || 10;
     const wSold = Number(params.get('wsold')) || 0;
     const wPrizes = (params.get('wprizes') || '1-е место: Приз').split('|');
+    const wBuyers = (params.get('wbuyers') || '').split(',').filter(Boolean);
+    let buyQty = 1;
     const wWinners = (params.get('wwin') || '').split(',').filter(Boolean);
     const wStatus = params.get('wstatus') || (wId ? 'active' : 'empty');
 
@@ -132,26 +134,68 @@
       render();
     }
 
+    function getGroupedSlices() {
+      const counts = {};
+      wBuyers.forEach(name => { counts[name] = (counts[name] || 0) + 1; });
+      const palette = ["#a855f7", "#ec4899", "#f97316", "#eab308", "#38bdf8", "#10b981", "#8b5cf6", "#f43f5e", "#06b6d4"];
+      const slices = Object.entries(counts).map(([name, cnt], idx) => ({
+        name, cnt, color: palette[idx % palette.length], free: false
+      }));
+      const freeCnt = Math.max(0, wMax - wSold);
+      if (freeCnt > 0) {
+        slices.push({ name: `Свободно (${freeCnt})`, cnt: freeCnt, color: "#1e2235", free: true });
+      }
+      return slices;
+    }
+
     function drawWheelCanvas() {
-      const canvas = document.getElementById('wheel');
+      const canvas = document.getElementById("wheel");
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const colors = ['#a855f7', '#ec4899', '#f97316', '#eab308', '#38bdf8', '#3b82f6', '#10b981'];
-      const totalSlices = Math.max(wMax, 2);
-      const arc = (2 * Math.PI) / totalSlices;
+      const ctx = canvas.getContext("2d");
+      const slices = getGroupedSlices();
+      const total = Math.max(wMax, 1);
 
       ctx.clearRect(0, 0, 250, 250);
-      for (let i = 0; i < totalSlices; i++) {
-        const angle = i * arc;
+      let startAngle = -Math.PI / 2;
+
+      slices.forEach(sl => {
+        const arc = (sl.cnt / total) * 2 * Math.PI;
+        const endAngle = startAngle + arc;
+
         ctx.beginPath();
         ctx.moveTo(125, 125);
-        ctx.arc(125, 125, 122, angle, angle + arc);
-        ctx.fillStyle = i < wSold ? colors[i % colors.length] : 'rgba(255,255,255,0.08)';
+        ctx.arc(125, 125, 122, startAngle, endAngle);
+        ctx.fillStyle = sl.color;
         ctx.fill();
-        ctx.strokeStyle = '#11131a';
+        ctx.strokeStyle = "#0f1118";
         ctx.lineWidth = 2;
         ctx.stroke();
-      }
+
+        // Рисуем имя участника внутри сектора, если сектор достаточно широкий
+        if (arc > 0.22) {
+          ctx.save();
+          ctx.translate(125, 125);
+          ctx.rotate(startAngle + arc / 2);
+          ctx.textAlign = "right";
+          ctx.fillStyle = sl.free ? "#64748b" : "#ffffff";
+          ctx.font = "bold 11px sans-serif";
+          const label = sl.free ? `${sl.cnt} бил.` : `${sl.name.slice(0, 11)} (${sl.cnt})`;
+          ctx.fillText(label, 112, 4);
+          ctx.restore();
+        }
+        startAngle = endAngle;
+      });
+    }
+
+    function setQty(delta, exact = false) {
+      const left = Math.max(1, wMax - wSold);
+      buyQty = exact ? delta : buyQty + delta;
+      if (buyQty < 1) buyQty = 1;
+      if (buyQty > left) buyQty = left;
+      const inp = document.getElementById("qty-input");
+      if (inp) inp.value = buyQty;
+      const btn = document.getElementById("buy-wheel-btn");
+      if (btn) btn.innerText = `🎟 Купить ${buyQty} бил. за ${buyQty * wPrice} Stars ⭐`;
     }
 
     function spinWheelAnim() {
@@ -184,9 +228,22 @@
               <div class="stat-box"><div class="stat-lbl">Билетов куплено</div><div class="stat-val">🎟 ${wSold} / ${wMax}</div></div>
             </div>
         `;
-        html += !isFinished
-          ? `<button class="btn btn-gold" onclick="buyWheelTicket()">🎟 Купить билет за ${wPrice} Stars ⭐</button>`
-          : `<button class="btn" onclick="spinWheelAnim()">🔄 Крутить колесо ещё раз</button>`;
+        if (!isFinished) {
+          const left = Math.max(1, wMax - wSold);
+          if (buyQty > left) buyQty = left;
+          html += `
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+              <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(-1)">-1</button>
+              <input id="qty-input" type="number" value="${buyQty}" min="1" max="${left}" onchange="setQty(Number(this.value), true)" style="margin:0; text-align:center; font-weight:700; padding:8px;">
+              <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(1)">+1</button>
+              <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(5)">+5</button>
+              <button class="btn btn-sm" style="background:#26293a;" onclick="setQty(${left}, true)">MAX</button>
+            </div>
+            <button id="buy-wheel-btn" class="btn btn-gold" onclick="buyWheelTicket()">🎟 Купить ${buyQty} бил. за ${buyQty * wPrice} Stars ⭐</button>
+          `;
+        } else {
+          html += `<button class="btn" onclick="spinWheelAnim()">🔄 Крутить колесо ещё раз</button>`;
+        }
         html += `</div>`;
 
         if (wWinners.length > 0) {
@@ -280,7 +337,7 @@
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function buyWheelTicket() {
-      const url = 'https://' + 't.me/' + botUser + '?start=buywheel_' + wId;
+      const url = 'https://' + 't.me/' + botUser + '?start=buywheel_' + wId + '_' + buyQty;
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
     }
     function submitCreateWheel() {
