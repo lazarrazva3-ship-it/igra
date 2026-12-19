@@ -3,227 +3,313 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Crystal Giveaway</title>
+  <title>Crystal Giveaway & Wheel</title>
   <script id="tg-sdk"></script>
   <script>document.getElementById('tg-sdk').src = 'https://' + 'telegram.org/js/telegram-web-app.js';</script>
   <style>
     :root {
-      --bg: #11131a;
-      --card: rgba(28, 31, 46, 0.78);
+      --bg: #0f1118;
+      --card: rgba(26, 29, 44, 0.88);
       --border: rgba(255, 255, 255, 0.08);
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #6366f1;
-      --accent-soft: rgba(99, 102, 241, 0.16);
-      --success: #10b981;
+      --gold: #f59e0b;
+      --green: #10b981;
     }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; padding: 18px 14px 32px;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      margin: 0; padding: 14px 14px 80px;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
       color: var(--text); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center;
-      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #11131a 60%, #0b0c10 100%);
-      position: relative; overflow-x: hidden;
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f1118 65%);
     }
-    /* Мягкие размытые кристаллы на фоне */
-    .bg-glow {
-      position: fixed; width: 260px; height: 260px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.18), transparent 70%);
-      top: -60px; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 0;
-    }
-    .bg-crystals {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.07;
-      font-size: 38px; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: 36px;
-      filter: blur(1px);
-    }
-    .container { width: 100%; max-width: 390px; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+    .container { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
-    .header-badge {
-      display: inline-block; background: var(--accent-soft); color: #a5b4fc;
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
-      letter-spacing: 0.4px; margin-bottom: 8px;
-    }
-    .title { font-size: 19px; font-weight: 700; color: #ffffff; margin-bottom: 8px; line-height: 1.3; }
-    .desc { font-size: 14px; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; margin-bottom: 14px; }
-    .status-pill {
-      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
-      background: rgba(0, 0, 0, 0.22); padding: 8px 12px; border-radius: 12px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
-    .dot.end { background: #64748b; box-shadow: none; }
+    .section-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .desc { font-size: 14px; line-height: 1.45; color: #e2e8f0; white-space: pre-wrap; margin-bottom: 10px; }
 
-    .section-lbl { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-    .ch-item {
+    /* Колесо рулетки */
+    .wheel-wrap { position: relative; width: 250px; height: 250px; margin: 6px auto 14px; }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 28px; background: #fff; border-radius: 50% 50% 50% 0;
+      transform: translateX(-50%) rotate(-45deg); z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 3px solid #6366f1;
+    }
+    canvas#wheel {
+      width: 100%; height: 100%; border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 12px 30px rgba(0,0,0,0.5);
+      transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.25, 1);
+    }
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 64px; height: 64px; border-radius: 50%; background: #1e1b4b;
+      border: 4px solid #818cf8; display: flex; justify-content: center; align-items: center;
+      font-size: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); z-index: 5;
+    }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .stat-box { background: rgba(0,0,0,0.28); padding: 10px; border-radius: 14px; text-align: center; border: 1px solid var(--border); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+    .prize-row {
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
-      padding: 11px 14px; border-radius: 14px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 14px; margin-bottom: 8px;
     }
-    .ch-item:last-child { margin-bottom: 0; }
-    .ch-name { font-size: 14px; font-weight: 600; color: #e2e8f0; }
-
     .btn {
       background: var(--accent); border: none; color: #fff;
-      padding: 14px; border-radius: 14px; font-weight: 600; font-size: 15px; width: 100%; cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s;
+      padding: 13px; border-radius: 14px; font-weight: 700; font-size: 14px; width: 100%; cursor: pointer;
     }
-    .btn:active { transform: scale(0.98); opacity: 0.9; }
-    .btn-sm { padding: 7px 14px; font-size: 12px; width: auto; border-radius: 10px; background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25); }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; border-radius: 10px; }
 
-    .captcha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    .cap-cell {
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-      border-radius: 16px; aspect-ratio: 1/1; font-size: 28px;
-      display: flex; justify-content: center; align-items: center; cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
+    input, textarea, select {
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 14px; margin-bottom: 10px; font-family: inherit;
     }
-    .cap-cell:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.08); }
+    .captcha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .cap-cell { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 14px; aspect-ratio: 1/1; font-size: 28px; display: flex; justify-content: center; align-items: center; }
 
-    .winner-row {
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.22);
-      color: #fef08a; padding: 11px 14px; border-radius: 14px; margin-bottom: 8px; font-weight: 600; font-size: 14px;
+    /* Нижняя навигация */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #131520;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50;
     }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 3px; padding: 4px 10px;
+    }
+    .nav-btn.active { color: #818cf8; font-weight: 700; }
+    .nav-ico { font-size: 19px; }
   </style>
 </head>
 <body>
-  <div class="bg-glow"></div>
-  <div class="bg-crystals">
-    <span>💎</span><span>🧪</span><span>🔮</span><span>⚗️</span><span>💠</span>
-    <span>💎</span><span>🧬</span><span>🔮</span><span>🧪</span><span>💠</span>
-  </div>
   <div class="container" id="app"></div>
+
+  <div class="nav">
+    <button class="nav-btn active" id="nav-wheel" onclick="switchTab('wheel')"><span class="nav-ico">🎡</span>Розыгрыши</button>
+    <button class="nav-btn" id="nav-lot" onclick="switchTab('lot')"><span class="nav-ico">🎲</span>Конкурс</button>
+    <button class="nav-btn" id="nav-create" onclick="switchTab('create')"><span class="nav-ico">➕</span>Создать</button>
+  </div>
   <script>
+    const ADMIN_ID = 8087718797;
     const params = new URLSearchParams(window.location.search);
-    const lotId = params.get('id') || '1';
+    const mode = params.get('mode') || 'lot';
+    const lotId = params.get('id') || '';
     const title = params.get('title') || 'Розыгрыш призов';
     const status = params.get('status') || 'active';
     const channels = (params.get('chs') || '').split(',').filter(Boolean);
     const winners = (params.get('win') || '').split(',').filter(Boolean);
     const useCaptcha = params.get('cap') === '1';
     const myTicket = params.get('ticket') || '';
+    const botUser = params.get('bot') || 'Kristal_labot';
 
-    let tg = null;
-    let captchaSolved = !useCaptcha;
-    let targetIdx = Math.floor(Math.random() * 6);
+    const wId = params.get('wid') || '';
+    const wTitle = params.get('wtitle') || 'Колесо Фортуны';
+    const wPrice = Number(params.get('wprice')) || 5;
+    const wMax = Number(params.get('wmax')) || 10;
+    const wSold = Number(params.get('wsold')) || 0;
+    const wPrizes = (params.get('wprizes') || '1-е место: Приз').split('|');
+    const wWinners = (params.get('wwin') || '').split(',').filter(Boolean);
+    const wStatus = params.get('wstatus') || (wId ? 'active' : 'empty');
+
+    let tg = null, currentTab = mode, captchaSolved = !useCaptcha, targetIdx = Math.floor(Math.random() * 6);
+    let createType = 'free';
+
+    function switchTab(t) {
+      currentTab = t;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + t).classList.add('active');
+      render();
+    }
+
+    function drawWheelCanvas() {
+      const canvas = document.getElementById('wheel');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#a855f7', '#ec4899', '#f97316', '#eab308', '#38bdf8', '#3b82f6', '#10b981'];
+      const totalSlices = Math.max(wMax, 2);
+      const arc = (2 * Math.PI) / totalSlices;
+
+      ctx.clearRect(0, 0, 250, 250);
+      for (let i = 0; i < totalSlices; i++) {
+        const angle = i * arc;
+        ctx.beginPath();
+        ctx.moveTo(125, 125);
+        ctx.arc(125, 125, 122, angle, angle + arc);
+        ctx.fillStyle = i < wSold ? colors[i % colors.length] : 'rgba(255,255,255,0.08)';
+        ctx.fill();
+        ctx.strokeStyle = '#11131a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function spinWheelAnim() {
+      const canvas = document.getElementById('wheel');
+      if (!canvas) return;
+      const deg = 1800 + Math.floor(Math.random() * 360);
+      canvas.style.transform = `rotate(${deg}deg)`;
+    }
 
     function render() {
       const app = document.getElementById('app');
-      const isEnd = status === 'end';
 
-      let html = `
-        <div class="card">
-          <div class="header-badge">🧪 ЛАБОРАТОРИЯ КОНКУРСОВ #${lotId}</div>
-          <div class="desc">${title}</div>
-          <div class="status-pill">
-            <span class="dot ${isEnd ? 'end' : ''}"></span>
-            <span>${isEnd ? 'Конкурс завершён' : 'Приём заявок открыт'}</span>
-          </div>
-        </div>
-      `;
-
-      if (myTicket) {
-        html += `
-          <div class="card" style="text-align:center; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08);">
-            <div style="font-size:12px; color:#6ee7b7; font-weight:600; text-transform:uppercase;">Вы участвуете!</div>
-            <div style="font-size:24px; font-weight:800; color:#ffffff; margin:4px 0;">🎟 Билет №${myTicket}</div>
-            <div style="font-size:12px; color:var(--muted);">Сохраните номер вашего билета до подведения итогов</div>
-          </div>
+      if (currentTab === 'wheel') {
+        if (wStatus === 'empty') {
+          app.innerHTML = `<div class="card" style="text-align:center;"><div style="font-size:42px;margin-bottom:8px;">🎡</div><div style="font-weight:700;font-size:16px;">Активных платных розыгрышей пока нет</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Загляните позже или перейдите во вкладку «Конкурс»</div></div>`;
+          return;
+        }
+        const isFinished = wStatus === 'end' || wSold >= wMax;
+        let html = `
+          <div class="card" style="text-align:center;">
+            <div class="section-lbl">🎡 Платный розыгрыш #${wId}</div>
+            <div style="font-weight:800;font-size:17px;margin-bottom:8px;">${wTitle}</div>
+            <div class="wheel-wrap">
+              <div class="wheel-pointer"></div>
+              <canvas id="wheel" width="250" height="250"></canvas>
+              <div class="wheel-center">💎</div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box"><div class="stat-lbl">Статус</div><div class="stat-val" style="color:${isFinished?'#10b981':'#818cf8'};">${isFinished ? '🎉 Разыграно!' : '🟢 Идёт набор'}</div></div>
+              <div class="stat-box"><div class="stat-lbl">Билетов куплено</div><div class="stat-val">🎟 ${wSold} / ${wMax}</div></div>
+            </div>
         `;
-      }
+        html += !isFinished
+          ? `<button class="btn btn-gold" onclick="buyWheelTicket()">🎟 Купить билет за ${wPrice} Stars ⭐</button>`
+          : `<button class="btn" onclick="spinWheelAnim()">🔄 Крутить колесо ещё раз</button>`;
+        html += `</div>`;
 
-      if (isEnd) {
-        html += `<div class="card"><div class="section-lbl">🏆 Выигрышные билеты</div>`;
-        if (!winners.length) {
-          html += `<div style="color:var(--muted); font-size:13px;">Список победителей формируется...</div>`;
-        } else {
-          winners.forEach((w, i) => {
-            html += `<div class="winner-row"><span>${i + 1}.</span><span>${w}</span></div>`;
+        if (wWinners.length > 0) {
+          html += `<div class="card"><div class="section-lbl">🏆 Победители колеса</div>`;
+          wWinners.forEach((w, idx) => {
+            html += `<div class="prize-row"><span><b>${idx + 1}-е место</b></span><span style="color:#fbbf24;font-weight:700;">${w}</span></div>`;
           });
+          html += `</div>`;
+        }
+
+        html += `<div class="card"><div class="section-lbl">🎁 Призовые места</div>`;
+        wPrizes.forEach((p, idx) => {
+          html += `<div class="prize-row"><span>${p}</span><span style="font-size:12px;color:var(--muted);">${idx + 1}-е место</span></div>`;
+        });
+        html += `</div>`;
+
+        app.innerHTML = html;
+        drawWheelCanvas();
+        if (isFinished) setTimeout(spinWheelAnim, 300);
+        return;
+      }
+      if (currentTab === 'create') {
+        const uid = tg?.initDataUnsafe?.user?.id || 0;
+        const isAdmin = uid === ADMIN_ID;
+        let html = `<div class="card"><div class="section-lbl">➕ Создать розыгрыш</div>`;
+        if (isAdmin) {
+          html += `
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+              <button class="btn btn-sm" style="flex:1; background:${createType==='free'?'#6366f1':'#26293a'}; color:#fff;" onclick="createType='free';render()">Обычный (Бесплатный)</button>
+              <button class="btn btn-sm" style="flex:1; background:${createType==='wheel'?'#f59e0b':'#26293a'}; color:${createType==='wheel'?'#111':'#fff'};" onclick="createType='wheel';render()">🎡 Платный (Колесо)</button>
+            </div>
+          `;
+        }
+
+        if (createType === 'wheel' && isAdmin) {
+          html += `
+            <input type="text" id="cw-title" placeholder="Название розыгрыша (напр. Розыгрыш NFT)">
+            <input type="number" id="cw-price" placeholder="Цена 1 билета в Stars ⭐ (напр. 5)">
+            <input type="number" id="cw-max" placeholder="Всего билетов в колесе (напр. 20)">
+            <input type="text" id="cw-p1" placeholder="Приз 1-е место (напр. Bling Binky)">
+            <input type="text" id="cw-p2" placeholder="Приз 2-е место (необязательно)">
+            <input type="text" id="cw-p3" placeholder="Приз 3-е место (необязательно)">
+            <button class="btn btn-gold" onclick="submitCreateWheel()">🎡 Запустить платное колесо</button>
+          `;
+        } else {
+          html += `
+            <textarea id="cf-text" rows="3" placeholder="Текст поста для конкурса..."></textarea>
+            <input type="text" id="cf-ch" placeholder="Канал публикации (@username)">
+            <input type="number" id="cf-win" placeholder="Количество победителей (напр. 1)">
+            <input type="number" id="cf-mins" placeholder="Через сколько минут итоги (напр. 60)">
+            <button class="btn btn-green" onclick="submitCreateFree()">🚀 Создать конкурс</button>
+          `;
         }
         html += `</div>`;
         app.innerHTML = html;
         return;
       }
 
-      if (channels.length > 0) {
-        html += `<div class="card"><div class="section-lbl">📢 Обязательные подписки</div>`;
-        channels.forEach(ch => {
-          const clean = ch.replace('@', '');
-          html += `
-            <div class="ch-item">
-              <span class="ch-name">${ch}</span>
-              <button class="btn btn-sm" onclick="openCh('${clean}')">Перейти</button>
-            </div>
-          `;
-        });
-        html += `</div>`;
+      if (!lotId) {
+        app.innerHTML = `<div class="card" style="text-align:center;"><div style="font-size:36px;margin-bottom:8px;">🎲</div><div style="font-weight:700;">Выберите конкурс в боте</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">Откройте раздел «🔥 Конкурсы всех» в чате бота или создайте свой во вкладке «➕ Создать»</div></div>`;
+        return;
       }
 
+      const isEnd = status === 'end';
+      let html = `<div class="card"><div class="section-lbl">🧪 Конкурс #${lotId}</div><div class="desc">${title}</div></div>`;
+      if (myTicket) {
+        html += `<div class="card" style="text-align:center;border-color:rgba(16,185,129,0.4);"><div style="color:#6ee7b7;font-size:12px;">Вы участвуете!</div><div style="font-size:22px;font-weight:800;">🎟 Билет №${myTicket}</div></div>`;
+      }
+      if (isEnd) {
+        html += `<div class="card"><div class="section-lbl">🏆 Победители</div>` + (winners.map((w,i)=>`<div class="prize-row"><span>${i+1}. ${w}</span></div>`).join('') || 'Подведение итогов...') + `</div>`;
+        app.innerHTML = html; return;
+      }
+      if (channels.length) {
+        html += `<div class="card"><div class="section-lbl">📢 Подписки</div>` + channels.map(ch=>`<div class="prize-row"><span>${ch}</span><button class="btn btn-sm" onclick="openCh('${ch.replace('@','')}')">Перейти</button></div>`).join('') + `</div>`;
+      }
       if (!myTicket) {
         if (!captchaSolved) {
-          html += `
-            <div class="card">
-              <div class="section-lbl">🎮 Проверка на бота</div>
-              <div style="font-size:13px; color:#cbd5e1;">Нажмите на <b>кристалл 💎</b> среди камней, чтобы получить билет:</div>
-              <div class="captcha-grid">
-          `;
-          for (let i = 0; i < 6; i++) {
-            const ico = i === targetIdx ? '💎' : '🪨';
-            html += `<div class="cap-cell" onclick="checkCap(${i})">${ico}</div>`;
-          }
-          html += `</div></div>`;
+          html += `<div class="card"><div class="section-lbl">🎮 Нажмите на алмаз 💎</div><div class="captcha-grid">` +
+            [0,1,2,3,4,5].map(i=>`<div class="cap-cell" onclick="checkCap(${i})">${i===targetIdx?'💎':'🪨'}</div>`).join('') + `</div></div>`;
         } else {
-          html += `
-            <div class="card">
-              ${useCaptcha ? '<div style="color:#34d399; font-size:13px; font-weight:600; margin-bottom:10px; text-align:center;">✓ Проверка пройдена</div>' : ''}
-              <button class="btn btn-green" onclick="joinLot()">🎟 Получить билет и участвовать</button>
-            </div>
-          `;
+          html += `<div class="card"><button class="btn btn-green" onclick="joinLot()">🎟 Получить билет и участвовать</button></div>`;
         }
       }
-
       app.innerHTML = html;
     }
 
-    function openCh(username) {
-      const url = 'https://' + 't.me/' + username;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
-    }
-
-    function checkCap(i) {
-      if (i === targetIdx) {
-        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        captchaSolved = true;
-        render();
-      } else {
-        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-        targetIdx = Math.floor(Math.random() * 6);
-        render();
-      }
-    }
-
+    function openCh(u) { const url = 'https://' + 't.me/' + u; tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url); }
+    function checkCap(i) { if (i === targetIdx) { captchaSolved = true; render(); } else { targetIdx = Math.floor(Math.random()*6); render(); } }
     function joinLot() {
-      const botUser = params.get('bot') || 'Kristal_labot';
       const url = 'https://' + 't.me/' + botUser + '?start=join_' + lotId;
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(url);
-        setTimeout(() => tg.close(), 150);
-      } else {
-        window.location.href = url;
-      }
+      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
+    }
+    function buyWheelTicket() {
+      const url = 'https://' + 't.me/' + botUser + '?start=buywheel_' + wId;
+      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); } else window.location.href = url;
+    }
+    function submitCreateWheel() {
+      const payload = {
+        action: 'create_wheel',
+        title: document.getElementById('cw-title').value.trim() || 'Колесо Фортуны',
+        price: Number(document.getElementById('cw-price').value) || 5,
+        max: Number(document.getElementById('cw-max').value) || 10,
+        prizes: [document.getElementById('cw-p1').value.trim(), document.getElementById('cw-p2').value.trim(), document.getElementById('cw-p3').value.trim()].filter(Boolean)
+      };
+      if (!payload.prizes.length) payload.prizes = ['Главный приз'];
+      if (tg?.sendData) { tg.sendData(JSON.stringify(payload)); tg.close(); }
+    }
+    function submitCreateFree() {
+      const payload = {
+        action: 'create_free',
+        text: document.getElementById('cf-text').value.trim(),
+        ch: document.getElementById('cf-ch').value.trim(),
+        win: Number(document.getElementById('cf-win').value) || 1,
+        mins: Number(document.getElementById('cf-mins').value) || 60
+      };
+      if (!payload.text || !payload.ch.startsWith('@')) return alert('Заполните текст и @канал!');
+      if (tg?.sendData) { tg.sendData(JSON.stringify(payload)); tg.close(); }
     }
 
     window.onload = () => {
       tg = window.Telegram?.WebApp;
       if (tg) { tg.ready(); tg.expand(); }
-      render();
+      switchTab(mode);
     };
   </script>
 </body>
