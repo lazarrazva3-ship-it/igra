@@ -86,7 +86,7 @@
       shards: Number(params.get('shards')) || 50,
       en: params.has('en') ? Number(params.get('en')) : 10,
       nsec: Number(params.get('nsec')) || 0,
-      pick: Number(params.get('pick')) || 1,
+      pick: Number(params.get('pick')) || 1, tprice: Number(params.get('tprice')) || 500,
       inv: {}
     };
     (params.get('inv') || '').split(',').filter(Boolean).forEach(p => {
@@ -204,7 +204,7 @@
             <button class="btn btn-gold" onclick="sendMineCmd('/mine_dig')">⛏ Добыть кристалл (-1 ⚡)</button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
               <button class="btn btn-sm" style="background:#26293a;width:100%;" onclick="sendMineCmd('/mine_upgrade')">⚒ Апгрейд (${upgCost} ✨)</button>
-              <button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('/mine_ticket')">🎟 +1 Билет (100 ✨)</button>
+              <button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('/mine_ticket')">🎟 +1 Билет (${mineState.tprice} ✨)</button>
             </div>
           </div>
           <div class="card"><div class="section-lbl">📜 Редкость и шансы (12 предметов)</div><div class="items-grid">` +
