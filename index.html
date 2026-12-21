@@ -119,13 +119,13 @@
 
     function sendMineCmd(cmd) {
       const clean = cmd.replace("/", "");
-      if (tg && tg.sendData && tg.initData && tg.initData.length > 0 && !params.get('id')) {
-        tg.sendData(JSON.stringify({action: "mine", cmd: clean}));
-        return;
-      }
       const url = 'https://' + 't.me/' + botUser + '?start=' + clean;
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); }
-      else window.location.href = url;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+        setTimeout(() => { try { tg.close(); } catch(e) {} }, 200);
+      } else {
+        window.location.href = url;
+      }
     }
 
     function sellPrompt(itemId, defVal) {
@@ -316,7 +316,7 @@
           fetch('market.json?t=' + Date.now()),
           fetch('miners.json?t=' + Date.now())
         ]);
-        if (uResp && uResp.ok && myUid) {
+        if (uResp && uResp.ok && myUid && !params.has('shards')) {
           const allMiners = await uResp.json();
           const me = allMiners[myUid];
           if (me) {
