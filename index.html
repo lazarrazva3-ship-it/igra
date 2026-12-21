@@ -133,7 +133,12 @@
 
         (params.get('nfts') || '').split('|').filter(Boolean).forEach(row => {
       const [nid, base_id, upg, model, bg] = row.split('~');
-      mineState.nfts.push({ nid, base_id, upgraded: upg === '1', model: model || '', bg: bg || '' });
+      let isUpg = upg === '1', mName = model || '', bgId = bg || '', pendingCmd = '';
+      try {
+        const loc = JSON.parse(localStorage.getItem('upg_cache')||'{}');
+        if (!isUpg && loc[nid]) { isUpg = true; mName = loc[nid].model; bgId = loc[nid].bg; pendingCmd = loc[nid].cmd; }
+      } catch(e) {}
+      mineState.nfts.push({ nid, base_id, upgraded: isUpg, model: mName, bg: bgId, pendingCmd });
     });
     let marketLots = [], mineSubTab = 'dig', allWheels = [], wheelData = null;
     if (params.get('mkt')) {
@@ -202,7 +207,7 @@
     }
 
     function toB64Url(str) {
-      return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '.').replace(/\//g, '~').replace(/=+$/, '');
     }
 
     function animateUpgradeNft(nid) {
@@ -252,7 +257,7 @@
 
         if (step >= 18) {
           clearInterval(timer);
-          const saveCmd = `/mine_saveupg_${nid}_${finalBgId}_${toB64Url(finalModel)}`;
+          const saveCmd = `/mine_saveupg-${nid}-${finalBgId}-${toB64Url(finalModel)}`; try { const loc = JSON.parse(localStorage.getItem('upg_cache')||'{}'); loc[nid] = {model: finalModel, bg: finalBgId, cmd: saveCmd}; localStorage.setItem('upg_cache', JSON.stringify(loc)); } catch(e) {}
           const bdr = finalBgId === 'onyx_black' ? '2px solid #ffffff' : '2px solid rgba(255,255,255,0.35)';
           modal.innerHTML = `<div class="upg-box upg-revealed" style="background:${finalBg.css};border:${bdr};">
             <div style="font-size:12px;font-weight:800;color:#fbbf24;letter-spacing:1px;">🎉 УЛУЧШЕНИЕ ЗАВЕРШЕНО!</div>
@@ -390,7 +395,7 @@
                   <div class="rarity-tag" style="background:rgba(0,0,0,0.45);color:${bg.color};margin-top:5px;">${bg.name} (${bg.rarity})</div>
                 </div>
                 <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;">
-                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="animateUpgradeNft('${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : ''}
+                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="animateUpgradeNft('${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : (n.pendingCmd ? `<button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('${n.pendingCmd}')">💾 Сохранить в боте</button>` : '')}
                   <button class="btn btn-sm" style="background:rgba(0,0,0,0.55);width:100%;" onclick="sellNftPrompt('${n.nid}')">⚖️ На биржу</button>
                 </div>
               </div>`;
