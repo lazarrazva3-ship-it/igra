@@ -118,7 +118,7 @@
     }
 
     function sendMineCmd(cmd) {
-      const url = 'https://' + 't.me/' + botUser + '?text=' + encodeURIComponent(cmd);
+      const url = 'https://' + 't.me/' + botUser + '?start=' + cmd.replace("/", "");
       if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); }
       else window.location.href = url;
     }
