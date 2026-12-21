@@ -267,7 +267,7 @@
             <div style="font-size:14px;margin-top:6px;color:#f8fafc;">Модель: <b>${finalModel}</b></div>
             <div class="rarity-tag" style="background:rgba(0,0,0,0.5);color:${finalBg.color};font-size:11px;padding:4px 10px;margin-top:8px;">${finalBg.name} • ${finalBg.rarity}</div>
             <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
-              <button class="btn btn-green" onclick="sendMineCmd('${saveCmd}')">💾 Сохранить в боте</button>
+              <button class="btn btn-green" onclick="try{const l=JSON.parse(localStorage.getItem('upg_cache')||'{}');delete l['${nid}'];localStorage.setItem('upg_cache',JSON.stringify(l));}catch(e){}sendMineCmd('${saveCmd}')">💾 Сохранить в боте</button>
               <button class="btn btn-sm" style="background:rgba(0,0,0,0.45);width:100%;" onclick="this.closest('.upg-modal').remove();render();">Продолжить в Шахте</button>
             </div>
           </div>`;
@@ -396,8 +396,8 @@
                   <div class="rarity-tag" style="background:rgba(0,0,0,0.45);color:${bg.color};margin-top:5px;">${bg.name} (${bg.rarity})</div>
                 </div>
                 <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;">
-                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="animateUpgradeNft('${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : (n.pendingCmd ? `<button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('${n.pendingCmd}')">💾 Сохранить в боте</button>` : '')}
-                  <button class="btn btn-sm" style="background:rgba(0,0,0,0.55);width:100%;" onclick="sellNftPrompt('${n.nid}')">⚖️ На биржу</button>
+                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="animateUpgradeNft('${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : (n.pendingCmd ? `<button class="btn btn-sm btn-green" style="width:100%;" onclick="try{const l=JSON.parse(localStorage.getItem('upg_cache')||'{}');delete l['${n.nid}'];localStorage.setItem('upg_cache',JSON.stringify(l));}catch(e){}sendMineCmd('${n.pendingCmd}')">💾 Сохранить в боте</button>` : '')}
+                  ${n.pendingCmd ? `<div style="font-size:10px;color:#fbbf24;">⚠️ Сначала нажмите «Сохранить в боте»</div>` : `<button class="btn btn-sm" style="background:rgba(0,0,0,0.55);width:100%;" onclick="sellNftPrompt('${n.nid}')">⚖️ На биржу</button>`}
                 </div>
               </div>`;
             }).join('') + `</div>` : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">У вас пока нет NFT. Соберите 10 одинаковых материалов на Складе!</div>`) + `</div>
