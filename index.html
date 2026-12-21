@@ -118,8 +118,12 @@
     }
 
     function sendMineCmd(cmd) {
-      const url = 'https://' + 't.me/' + botUser + '?start=' + cmd.replace("/", "");
-      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); }
+      const clean = cmd.replace("/", "");
+      if (tg?.sendData && tg?.initDataUnsafe?.chat_type === undefined && !window.location.search.includes("id=")) {
+        try { tg.sendData(JSON.stringify({action: "mine", cmd: clean})); return; } catch(e) {}
+      }
+      const url = 'https://' + 't.me/' + botUser + '?start=' + clean;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
       else window.location.href = url;
     }
 
