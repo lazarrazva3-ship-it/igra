@@ -348,7 +348,7 @@
           if (Array.isArray(d) && d.length > 0) { allWheels = d; if (!wheelData) wheelData = allWheels[0]; }
           else if (d && d.id) { allWheels = [d]; if (!wheelData) wheelData = d; }
         }
-        if (!params.has('mkt') && mResp.ok) { const md = await mResp.json(); if (Array.isArray(md)) marketLots = md; }
+        if (!params.get('mkt') && mResp.ok) { const md = await mResp.json(); if (Array.isArray(md)) marketLots = md; }
       } catch (e) {}
       switchTab(mode);
     };
