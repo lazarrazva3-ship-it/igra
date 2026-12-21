@@ -119,11 +119,12 @@
 
     function sendMineCmd(cmd) {
       const clean = cmd.replace("/", "");
-      if (tg?.sendData && tg?.initDataUnsafe?.chat_type === undefined && !window.location.search.includes("id=")) {
-        try { tg.sendData(JSON.stringify({action: "mine", cmd: clean})); return; } catch(e) {}
+      if (tg && tg.sendData && tg.initData && tg.initData.length > 0 && !params.get('id')) {
+        tg.sendData(JSON.stringify({action: "mine", cmd: clean}));
+        return;
       }
       const url = 'https://' + 't.me/' + botUser + '?start=' + clean;
-      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 150); }
       else window.location.href = url;
     }
 
@@ -308,8 +309,34 @@
     window.onload = async () => {
       tg = window.Telegram?.WebApp;
       if (tg) { tg.ready(); tg.expand(); }
+      const myUid = String(tg?.initDataUnsafe?.user?.id || params.get('uid') || '');
       try {
-        const [wResp, mResp] = await Promise.all([fetch('wheel.json?t=' + Date.now()), fetch('market.json?t=' + Date.now())]);
+        const [wResp, mResp, uResp] = await Promise.all([
+          fetch('wheel.json?t=' + Date.now()),
+          fetch('market.json?t=' + Date.now()),
+          fetch('miners.json?t=' + Date.now())
+        ]);
+        if (uResp && uResp.ok && myUid) {
+          const allMiners = await uResp.json();
+          const me = allMiners[myUid];
+          if (me) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            let en = Number(me.en);
+            let lastTs = Number(me.last_ts) || nowSec;
+            if (en < 10) {
+              const gained = Math.floor((nowSec - lastTs) / 600);
+              if (gained > 0) {
+                en = Math.min(10, en + gained);
+                lastTs = en === 10 ? nowSec : lastTs + gained * 600;
+              }
+            }
+            mineState.shards = Number(me.shards);
+            mineState.en = en;
+            mineState.nsec = en < 10 ? Math.max(0, 600 - (nowSec - lastTs)) : 0;
+            mineState.pick = Number(me.pick) || 1;
+            mineState.inv = me.inv || {};
+          }
+        }
         if (wResp.ok) {
           const d = await wResp.json();
           if (Array.isArray(d) && d.length > 0) { allWheels = d; if (!wheelData) wheelData = allWheels[0]; }
