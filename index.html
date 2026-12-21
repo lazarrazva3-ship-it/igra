@@ -67,6 +67,35 @@
     const myTicket = params.get('ticket') || '';
     const botUser = params.get('bot') || 'Kristal_labot';
 
+    
+    const NFT_BASES = {
+      pebble: {name:"Лунный Голем", ico:"🗿"},
+      quartz: {name:"Кварцевый Череп", ico:"💀"},
+      copper: {name:"Медный Автоматон", ico:"🤖"},
+      crystal: {name:"Кристальный Феникс", ico:"🦅"},
+      emerald: {name:"Изумрудный Скарабей", ico:"🪲"},
+      amber: {name:"Янтарный Дракон", ico:"🐉"},
+      ruby: {name:"Рубиновое Сердце", ico:"❤️‍🔥"},
+      amethyst: {name:"Аметистовое Око", ico:"🧿"},
+      core: {name:"Реактор Токамак", ico:"🛸"},
+      star_dust: {name:"Звёздный Пегас", ico:"🦄"},
+      crown: {name:"Корона Создателя", ico:"👑"},
+      nft_relic: {name:"Генезис Кристалл", ico:"💠"}
+    };
+
+    const NFT_BGS = {
+      slate: {name:"Серый сланец", css:"linear-gradient(135deg,#334155,#1e293b)", rarity:"Обычный", color:"#94a3b8", chance:"24%"},
+      forest: {name:"Хвойный лес", css:"linear-gradient(135deg,#065f46,#064e3b)", rarity:"Обычный", color:"#94a3b8", chance:"20%"},
+      ocean: {name:"Глубокий океан", css:"linear-gradient(135deg,#0369a1,#1e3a8a)", rarity:"Редкий", color:"#38bdf8", chance:"16%"},
+      indigo: {name:"Индиго", css:"linear-gradient(135deg,#4338ca,#312e81)", rarity:"Редкий", color:"#38bdf8", chance:"13%"},
+      sunset: {name:"Закатный багрянец", css:"linear-gradient(135deg,#be123c,#881337)", rarity:"Эпический", color:"#a855f7", chance:"9%"},
+      violet: {name:"Неоновый аметист", css:"linear-gradient(135deg,#7e22ce,#4c1d95)", rarity:"Эпический", color:"#a855f7", chance:"7%"},
+      emerald_bg: {name:"Изумрудный неон", css:"linear-gradient(135deg,#059669,#047857)", rarity:"Эпический", color:"#a855f7", chance:"5%"},
+      gold_bg: {name:"Царское золото", css:"linear-gradient(135deg,#d97706,#92400e)", rarity:"Легендарный", color:"#f59e0b", chance:"3.5%"},
+      crimson_bg: {name:"Кровавая луна", css:"linear-gradient(135deg,#dc2626,#450a0a)", rarity:"Мифический", color:"#f43f5e", chance:"2.0%"},
+      onyx_black: {name:"Чёрный Оникс", css:"radial-gradient(circle at 50% 20%,#27272a,#000000)", rarity:"УЛЬТРА-ЧЁРНЫЙ", color:"#ffffff", chance:"0.5%"}
+    };
+
     const MINE_ITEMS = [
       {id:"pebble", name:"Лунный гравий", ico:"🪨", rarity:"Обычный", color:"#94a3b8", chance:24, val:5},
       {id:"quartz", name:"Сырой кварц", ico:"⚪", rarity:"Обычный", color:"#94a3b8", chance:20, val:8},
@@ -86,7 +115,7 @@
       shards: Number(params.get('shards')) || 50,
       en: params.has('en') ? Number(params.get('en')) : 10,
       nsec: Number(params.get('nsec')) || 0,
-      pick: Number(params.get('pick')) || 1, tprice: Number(params.get('tprice')) || 500,
+      pick: Number(params.get('pick')) || 1, uprice: Number(params.get('uprice')) || 200, nfts: [],
       inv: {}
     };
     (params.get('inv') || '').split(',').filter(Boolean).forEach(p => {
@@ -94,11 +123,15 @@
       mineState.inv[k] = Number(v);
     });
 
+        (params.get('nfts') || '').split('|').filter(Boolean).forEach(row => {
+      const [nid, base_id, upg, model, bg] = row.split('~');
+      mineState.nfts.push({ nid, base_id, upgraded: upg === '1', model: model || '', bg: bg || '' });
+    });
     let marketLots = [], mineSubTab = 'dig', allWheels = [], wheelData = null;
     if (params.get('mkt')) {
       marketLots = params.get('mkt').split('|').filter(Boolean).map(row => {
-        const [oid, item_id, price, seller, seller_id] = row.split('~');
-        return { oid, item_id, price: Number(price), seller, seller_id };
+        const [oid, kind, item_id, base_id, model, bg, price, seller, seller_id] = row.split('~');
+        return { oid, kind, item_id, base_id, model, bg, price: Number(price), seller, seller_id };
       });
     }
     if (params.get('wid')) {
@@ -134,6 +167,10 @@
       }
     }
 
+        function sellNftPrompt(nid) {
+      const p = prompt("За сколько осколков ✨ выставить этот NFT на Биржу?", 300);
+      if (p && Number(p) > 0) sendMineCmd(`/mine_sellnft_${nid}_${Math.floor(Number(p))}`);
+    }
     function sellPrompt(itemId, defVal) {
       const p = prompt("За сколько осколков ✨ выставить предмет на P2P-биржу?", defVal);
       if (p && Number(p) > 0) sendMineCmd(`/mine_sell_${itemId}_${Math.floor(Number(p))}`);
@@ -199,9 +236,10 @@
           <div class="energy-bar"><div class="energy-fill" style="width:${mineState.en * 10}%;"></div></div>
           <div style="text-align:center;font-size:11px;color:var(--muted);">${regenTxt}</div>
         </div>
-        <div class="sub-tabs">
-          <button class="sub-btn ${mineSubTab==='dig'?'active':''}" onclick="mineSubTab='dig';render()">⛏ Добыча</button>
+        <div class="sub-tabs" style="grid-template-columns:repeat(4,1fr);">
+          <button class="sub-btn ${mineSubTab==='dig'?'active':''}" onclick="mineSubTab='dig';render()">⛏ Шахта</button>
           <button class="sub-btn ${mineSubTab==='inv'?'active':''}" onclick="mineSubTab='inv';render()">🎒 Склад</button>
+          <button class="sub-btn ${mineSubTab==='nft'?'active':''}" onclick="mineSubTab='nft';render()">💎 NFT (${mineState.nfts.length})</button>
           <button class="sub-btn ${mineSubTab==='mkt'?'active':''}" onclick="mineSubTab='mkt';render()">⚖️ Биржа (${marketLots.length})</button>
         </div>`;
 
@@ -211,7 +249,7 @@
             <button class="btn btn-gold" onclick="sendMineCmd('/mine_dig')">⛏ Добыть кристалл (-1 ⚡)</button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
               <button class="btn btn-sm" style="background:#26293a;width:100%;" onclick="sendMineCmd('/mine_upgrade')">⚒ Апгрейд (${upgCost} ✨)</button>
-              <button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('/mine_ticket')">🎟 +1 Билет (${mineState.tprice} ✨)</button>
+              <button class="btn btn-sm btn-green" style="width:100%;" onclick="mineSubTab='nft';render()">💎 Коллекция (${mineState.nfts.length})</button>
             </div>
           </div>
           <div class="card"><div class="section-lbl">📜 Редкость и шансы (12 предметов)</div><div class="items-grid">` +
@@ -223,20 +261,53 @@
           </div>`).join('') + `</div></div>`;
         } else if (mineSubTab === 'inv') {
           const owned = MINE_ITEMS.filter(it => (mineState.inv[it.id] || 0) > 0);
-          html += `<div class="card"><div class="section-lbl">🎒 Ваши добытые предметы</div>` +
-            (owned.length ? owned.map(it => `<div class="prize-row">
-              <div><span style="font-size:20px;">${it.ico}</span> <b>${it.name}</b> <span style="color:${it.color};font-size:11px;">(${it.rarity})</span> ×<b>${mineState.inv[it.id]}</b></div>
-              <button class="btn btn-sm btn-gold" onclick="sellPrompt('${it.id}', ${it.val})">Продать</button>
-            </div>`).join('') : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">Склад пуст — спуститесь в шахту!</div>`) + `</div>`;
+          html += `<div class="card"><div class="section-lbl">🎒 Материалы (10 шт. = 1 NFT)</div>` +
+            (owned.length ? owned.map(it => {
+              const cnt = mineState.inv[it.id];
+              return `<div class="prize-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><span style="font-size:20px;">${it.ico}</span> <b>${it.name}</b> ×<b>${cnt}</b></div>
+                  <button class="btn btn-sm" style="background:#26293a;" onclick="sellPrompt('${it.id}', ${it.val})">Продать</button>
+                </div>
+                ${cnt >= 10 ? `<button class="btn btn-sm btn-green" style="width:100%;" onclick="sendMineCmd('/mine_craft_${it.id}')">🔨 Скрафтить ${NFT_BASES[it.id].ico} ${NFT_BASES[it.id].name} (-10 шт.)</button>` : `<div style="font-size:11px;color:var(--muted);">До крафта NFT: ещё ${10 - cnt} шт.</div>`}
+              </div>`;
+            }).join('') : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">Склад пуст — спуститесь в шахту!</div>`) + `</div>`;
+        } else if (mineSubTab === 'nft') {
+          html += `<div class="card"><div class="section-lbl">💎 Ваша NFT-Коллекция (${mineState.nfts.length})</div>` +
+            (mineState.nfts.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">` + mineState.nfts.map(n => {
+              const nb = NFT_BASES[n.base_id] || {name:"NFT", ico:"💎"};
+              const bg = n.upgraded ? (NFT_BGS[n.bg] || NFT_BGS.slate) : {name:"Без фона", css:"rgba(255,255,255,0.03)", rarity:"Неулучшенный", color:"#94a3b8"};
+              const bdr = n.bg === 'onyx_black' ? '2px solid #ffffff' : '1px solid rgba(255,255,255,0.15)';
+              return `<div style="background:${bg.css};border:${bdr};border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div style="font-size:10px;color:#cbd5e1;font-weight:700;">#${n.nid}</div>
+                  <div style="font-size:42px;margin:4px 0;">${nb.ico}</div>
+                  <div style="font-size:12px;font-weight:800;">${nb.name}</div>
+                  <div style="font-size:11px;color:#e2e8f0;margin-top:2px;">${n.upgraded ? 'Модель: <b>' + n.model + '</b>' : '<i>Неулучшенный</i>'}</div>
+                  <div class="rarity-tag" style="background:rgba(0,0,0,0.45);color:${bg.color};margin-top:5px;">${bg.name} (${bg.rarity})</div>
+                </div>
+                <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;">
+                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="sendMineCmd('/mine_upgnft_${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : ''}
+                  <button class="btn btn-sm" style="background:rgba(0,0,0,0.55);width:100%;" onclick="sellNftPrompt('${n.nid}')">⚖️ На биржу</button>
+                </div>
+              </div>`;
+            }).join('') + `</div>` : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">У вас пока нет NFT. Соберите 10 одинаковых материалов на Складе!</div>`) + `</div>
+            <div class="card"><div class="section-lbl">🎨 Шансы фонов при улучшении NFT</div>` +
+            Object.values(NFT_BGS).map(b => `<div class="prize-row" style="background:${b.css};border-color:${b.color}55;"><span><b>${b.name}</b> <small>(${b.rarity})</small></span><span><b>${b.chance}</b></span></div>`).join('') + `</div>`;
         } else {
-          html += `<div class="card"><div class="section-lbl">⚖️ P2P-Биржа игроков</div>` +
+          html += `<div class="card"><div class="section-lbl">⚖️ P2P-Биржа (NFT и Материалы)</div>` +
             (marketLots.length ? marketLots.map(o => {
-              const it = MINE_ITEMS.find(x => x.id === o.item_id) || MINE_ITEMS[0];
-              return `<div class="prize-row">
-                <div><span style="font-size:20px;">${it.ico}</span> <b>${it.name}</b><br><span style="font-size:11px;color:${it.color};">${it.rarity} • от ${o.seller}</span></div>
+              const isNft = o.kind === 'nft';
+              const nb = isNft ? (NFT_BASES[o.base_id] || {name:"NFT", ico:"💎"}) : null;
+              const bg = isNft && o.bg ? (NFT_BGS[o.bg] || NFT_BGS.slate) : null;
+              const it = !isNft ? (MINE_ITEMS.find(x => x.id === o.item_id) || MINE_ITEMS[0]) : null;
+              const rowBg = bg ? bg.css : 'rgba(255,255,255,0.04)';
+              const titleHtml = isNft ? `<span style="font-size:20px;">${nb.ico}</span> <b>${nb.name}</b> <small>(${o.model || 'Неулучш.'})</small><br><span style="font-size:11px;color:#e2e8f0;">${bg ? bg.name + ' • ' : ''}от ${o.seller}</span>` : `<span style="font-size:20px;">${it.ico}</span> <b>${it.name}</b><br><span style="font-size:11px;color:${it.color};">${it.rarity} • от ${o.seller}</span>`;
+              return `<div class="prize-row" style="background:${rowBg};">
+                <div>${titleHtml}</div>
                 ${String(o.seller_id) === String(tg?.initDataUnsafe?.user?.id || params.get('uid') || '') ? `<button class="btn btn-sm" style="background:#ef4444;" onclick="sendMineCmd('/mine_buy_${o.oid}')">Снять (${o.price} ✨)</button>` : `<button class="btn btn-sm btn-green" onclick="sendMineCmd('/mine_buy_${o.oid}')">${o.price} ✨</button>`}
               </div>`;
-            }).join('') : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">На бирже пока нет лотов. Выставьте свой предмет со склада!</div>`) + `</div>`;
+            }).join('') : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">На бирже пока нет лотов. Выставьте NFT или материалы!</div>`) + `</div>`;
         }
         app.innerHTML = html;
         return;
