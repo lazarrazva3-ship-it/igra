@@ -136,7 +136,7 @@
       let isUpg = upg === '1', mName = model || '', bgId = bg || '', pendingCmd = '';
       try {
         const loc = JSON.parse(localStorage.getItem('upg_cache')||'{}');
-        if (!isUpg && loc[nid]) { isUpg = true; mName = loc[nid].model; bgId = loc[nid].bg; pendingCmd = loc[nid].cmd; }
+        if (isUpg && loc[nid]) { delete loc[nid]; localStorage.setItem('upg_cache', JSON.stringify(loc)); } else if (!isUpg && loc[nid]) { isUpg = true; mName = loc[nid].model; bgId = loc[nid].bg; pendingCmd = `/mine_saveupg-${nid}-${bgId}-${Math.max(0, (NFT_MODELS[base_id]||[]).indexOf(mName))}`; }
       } catch(e) {}
       mineState.nfts.push({ nid, base_id, upgraded: isUpg, model: mName, bg: bgId, pendingCmd });
     });
@@ -224,7 +224,8 @@
       const bgWeights = [24, 20, 16, 13, 9, 7, 5, 3.5, 2.0, 0.5];
       const modWeights = [30, 22, 16, 11, 8, 5, 3.5, 2.5, 1.5, 0.5];
 
-      const finalModel = weightedPick(models, modWeights);
+      const finalModIdx = models.indexOf(weightedPick(models, modWeights));
+      const finalModel = models[finalModIdx >= 0 ? finalModIdx : 0];
       const finalBgId = weightedPick(bgKeys, bgWeights);
       const finalBg = NFT_BGS[finalBgId];
 
@@ -257,7 +258,7 @@
 
         if (step >= 18) {
           clearInterval(timer);
-          const saveCmd = `/mine_saveupg-${nid}-${finalBgId}-${toB64Url(finalModel)}`; try { const loc = JSON.parse(localStorage.getItem('upg_cache')||'{}'); loc[nid] = {model: finalModel, bg: finalBgId, cmd: saveCmd}; localStorage.setItem('upg_cache', JSON.stringify(loc)); } catch(e) {}
+          const saveCmd = `/mine_saveupg-${nid}-${finalBgId}-${finalModIdx}`; try { const loc = JSON.parse(localStorage.getItem('upg_cache')||'{}'); loc[nid] = {model: finalModel, bg: finalBgId, cmd: saveCmd}; localStorage.setItem('upg_cache', JSON.stringify(loc)); } catch(e) {}
           const bdr = finalBgId === 'onyx_black' ? '2px solid #ffffff' : '2px solid rgba(255,255,255,0.35)';
           modal.innerHTML = `<div class="upg-box upg-revealed" style="background:${finalBg.css};border:${bdr};">
             <div style="font-size:12px;font-weight:800;color:#fbbf24;letter-spacing:1px;">🎉 УЛУЧШЕНИЕ ЗАВЕРШЕНО!</div>
