@@ -95,6 +95,12 @@
     });
 
     let marketLots = [], mineSubTab = 'dig', allWheels = [], wheelData = null;
+    if (params.get('mkt')) {
+      marketLots = params.get('mkt').split('|').filter(Boolean).map(row => {
+        const [oid, item_id, price, seller, seller_id] = row.split('~');
+        return { oid, item_id, price: Number(price), seller, seller_id };
+      });
+    }
     if (params.get('wid')) {
       wheelData = {
         id: params.get('wid'), title: params.get('wtitle') || 'Колесо Фортуны',
@@ -228,7 +234,7 @@
               const it = MINE_ITEMS.find(x => x.id === o.item_id) || MINE_ITEMS[0];
               return `<div class="prize-row">
                 <div><span style="font-size:20px;">${it.ico}</span> <b>${it.name}</b><br><span style="font-size:11px;color:${it.color};">${it.rarity} • от ${o.seller}</span></div>
-                <button class="btn btn-sm btn-green" onclick="sendMineCmd('/mine_buy_${o.oid}')">${o.price} ✨</button>
+                ${String(o.seller_id) === String(tg?.initDataUnsafe?.user?.id || params.get('uid') || '') ? `<button class="btn btn-sm" style="background:#ef4444;" onclick="sendMineCmd('/mine_buy_${o.oid}')">Снять (${o.price} ✨)</button>` : `<button class="btn btn-sm btn-green" onclick="sendMineCmd('/mine_buy_${o.oid}')">${o.price} ✨</button>`}
               </div>`;
             }).join('') : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">На бирже пока нет лотов. Выставьте свой предмет со склада!</div>`) + `</div>`;
         }
@@ -342,7 +348,7 @@
           if (Array.isArray(d) && d.length > 0) { allWheels = d; if (!wheelData) wheelData = allWheels[0]; }
           else if (d && d.id) { allWheels = [d]; if (!wheelData) wheelData = d; }
         }
-        if (mResp.ok) { const md = await mResp.json(); if (Array.isArray(md)) marketLots = md; }
+        if (!params.has('mkt') && mResp.ok) { const md = await mResp.json(); if (Array.isArray(md)) marketLots = md; }
       } catch (e) {}
       switchTab(mode);
     };
