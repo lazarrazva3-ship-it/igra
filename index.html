@@ -44,6 +44,14 @@
     .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 10px; gap: 3px; padding: 4px 8px; }
     .nav-btn.active { color: #818cf8; font-weight: 700; }
     .nav-ico { font-size: 19px; }
+  
+    @keyframes pulseGlow { 0%,100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 12px #818cf8); } 25% { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 0 28px #f59e0b); } 75% { transform: scale(1.12) rotate(6deg); filter: drop-shadow(0 0 28px #ec4899); } }
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .upg-modal { position: fixed; inset: 0; background: rgba(9,11,18,0.92); backdrop-filter: blur(10px); z-index: 999; display: flex; justify-content: center; align-items: center; padding: 18px; }
+    .upg-box { width: 100%; max-width: 340px; border-radius: 24px; padding: 24px 18px; text-align: center; border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 20px 50px rgba(0,0,0,0.7); transition: background 0.15s; }
+    .upg-spinning { animation: pulseGlow 0.35s infinite; font-size: 74px; display: inline-block; margin: 14px 0; }
+    .upg-revealed { animation: popIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
   </style>
 </head>
 <body>
@@ -167,7 +175,102 @@
       }
     }
 
-        function sellNftPrompt(nid) {
+        
+    const NFT_MODELS = {
+      pebble: ["Каменный", "Мшистый", "Пыльный", "Песчаный", "Гранитный", "Базальтовый", "Рунный", "Древний", "Титановый", "Космический"],
+      quartz: ["Белый", "Матовый", "Ледяной", "Призрачный", "Стеклянный", "Хрустальный", "Неоновый", "Лазерный", "Алмазный", "Астральный"],
+      copper: ["Ржавый", "Заводской", "Паровой", "Латунный", "Бронзовый", "Часовой", "Тесла", "Золочёный", "Кибер", "Хронос"],
+      crystal: ["Осколочный", "Лазурный", "Сапфировый", "Морозный", "Штормовой", "Плазменный", "Эфирный", "Звёздный", "Галактический", "Божественный"],
+      emerald: ["Жук", "Лесной", "Нефритовый", "Малахитовый", "Ядовитый", "Храмовый", "Фараон", "Кибер-жук", "Изумрудный", "Вечный"],
+      amber: ["Ящерица", "Смоляной", "Медовый", "Огненный", "Солнечный", "Лавовый", "Древний", "Императорский", "Золотой", "Мировой"],
+      ruby: ["Алое", "Гранат", "Кровавое", "Пламенное", "Пульсар", "Демоническое", "Королевское", "Сверхновая", "Бессмертное", "Абсолют"],
+      amethyst: ["Стеклянное", "Лиловое", "Туманное", "Мистическое", "Пророка", "Бездны", "Пустоты", "Всевидящее", "Оракул", "Сингулярность"],
+      core: ["Базовый", "Изотоп", "Урановый", "Плутониевый", "Термояд", "Антиматерия", "Квантовый", "Чёрная дыра", "Гипердрайв", "Омега"],
+      star_dust: ["Облачный", "Лунный", "Искрящийся", "Кометный", "Сияющий", "Северное сияние", "Созвездие", "Небесный", "Архангел", "Сотворение"],
+      crown: ["Медная", "Серебряная", "Позолоченная", "Платиновая", "Монарха", "Императора", "Владыки", "Небесная", "Демиурга", "Первородная"],
+      nft_relic: ["Прототип", "Альфа", "Бета", "Гамма", "Дельта", "Эпсилон", "Зета", "Сигма", "Ультра", "Генезис Прайм"]
+    };
+
+    function weightedPick(items, weights) {
+      const sum = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      for (let i = 0; i < items.length; i++) {
+        if (r < weights[i]) return items[i];
+        r -= weights[i];
+      }
+      return items[0];
+    }
+
+    function toB64Url(str) {
+      return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function animateUpgradeNft(nid) {
+      const nft = mineState.nfts.find(x => String(x.nid) === String(nid));
+      if (!nft || nft.upgraded) return;
+      if (mineState.shards < mineState.uprice) {
+        alert(`Недостаточно осколков! Нужно ${mineState.uprice} ✨ (у вас ${mineState.shards} ✨)`);
+        return;
+      }
+
+      const nb = NFT_BASES[nft.base_id] || {name: "NFT", ico: "💎"};
+      const models = NFT_MODELS[nft.base_id] || ["Улучшенный"];
+      const bgKeys = Object.keys(NFT_BGS);
+      const bgWeights = [24, 20, 16, 13, 9, 7, 5, 3.5, 2.0, 0.5];
+      const modWeights = [30, 22, 16, 11, 8, 5, 3.5, 2.5, 1.5, 0.5];
+
+      const finalModel = weightedPick(models, modWeights);
+      const finalBgId = weightedPick(bgKeys, bgWeights);
+      const finalBg = NFT_BGS[finalBgId];
+
+      mineState.shards -= mineState.uprice;
+      nft.upgraded = true;
+      nft.model = finalModel;
+      nft.bg = finalBgId;
+
+      const modal = document.createElement('div');
+      modal.className = 'upg-modal';
+      modal.innerHTML = `<div class="upg-box" id="upg-card" style="background:linear-gradient(135deg,#1e1b4b,#0f1118);">
+        <div style="font-size:12px;font-weight:800;color:#a5b4fc;letter-spacing:1px;">✨ УЛУЧШЕНИЕ NFT #${nid} ✨</div>
+        <div class="upg-spinning">${nb.ico}</div>
+        <div id="upg-mod-txt" style="font-size:17px;font-weight:800;color:#fff;">Подбор модели...</div>
+        <div id="upg-bg-txt" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Генерация фона...</div>
+      </div>`;
+      document.body.appendChild(modal);
+
+      let step = 0;
+      const timer = setInterval(() => {
+        step++;
+        const rndM = models[Math.floor(Math.random() * models.length)];
+        const rndBg = NFT_BGS[bgKeys[Math.floor(Math.random() * bgKeys.length)]];
+        const card = document.getElementById('upg-card');
+        if (card) card.style.background = rndBg.css;
+        const mt = document.getElementById('upg-mod-txt');
+        if (mt) mt.innerText = rndM;
+        const bt = document.getElementById('upg-bg-txt');
+        if (bt) bt.innerText = `${rndBg.name} (${rndBg.rarity})`;
+
+        if (step >= 18) {
+          clearInterval(timer);
+          const saveCmd = `/mine_saveupg_${nid}_${finalBgId}_${toB64Url(finalModel)}`;
+          const bdr = finalBgId === 'onyx_black' ? '2px solid #ffffff' : '2px solid rgba(255,255,255,0.35)';
+          modal.innerHTML = `<div class="upg-box upg-revealed" style="background:${finalBg.css};border:${bdr};">
+            <div style="font-size:12px;font-weight:800;color:#fbbf24;letter-spacing:1px;">🎉 УЛУЧШЕНИЕ ЗАВЕРШЕНО!</div>
+            <div style="font-size:78px;margin:12px 0;">${nb.ico}</div>
+            <div style="font-size:19px;font-weight:900;">${nb.name} #${nid}</div>
+            <div style="font-size:14px;margin-top:6px;color:#f8fafc;">Модель: <b>${finalModel}</b></div>
+            <div class="rarity-tag" style="background:rgba(0,0,0,0.5);color:${finalBg.color};font-size:11px;padding:4px 10px;margin-top:8px;">${finalBg.name} • ${finalBg.rarity}</div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-green" onclick="sendMineCmd('${saveCmd}')">💾 Сохранить в боте</button>
+              <button class="btn btn-sm" style="background:rgba(0,0,0,0.45);width:100%;" onclick="this.closest('.upg-modal').remove();render();">Продолжить в Шахте</button>
+            </div>
+          </div>`;
+          render();
+        }
+      }, 110);
+    }
+
+    function sellNftPrompt(nid) {
       const p = prompt("За сколько осколков ✨ выставить этот NFT на Биржу?", 300);
       if (p && Number(p) > 0) sendMineCmd(`/mine_sellnft_${nid}_${Math.floor(Number(p))}`);
     }
@@ -287,7 +390,7 @@
                   <div class="rarity-tag" style="background:rgba(0,0,0,0.45);color:${bg.color};margin-top:5px;">${bg.name} (${bg.rarity})</div>
                 </div>
                 <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;">
-                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="sendMineCmd('/mine_upgnft_${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : ''}
+                  ${!n.upgraded ? `<button class="btn btn-sm btn-gold" style="width:100%;" onclick="animateUpgradeNft('${n.nid}')">✨ Улучшить (${mineState.uprice} ✨)</button>` : ''}
                   <button class="btn btn-sm" style="background:rgba(0,0,0,0.55);width:100%;" onclick="sellNftPrompt('${n.nid}')">⚖️ На биржу</button>
                 </div>
               </div>`;
